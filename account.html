@@ -39,6 +39,11 @@ input:focus{outline:none;border-color:var(--path)}
 .act svg{width:64px;height:64px;flex:none;background:var(--paper);border-radius:12px}
 .pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:var(--lime)}
 .pill.free{background:var(--paper2)}
+.plans2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.plans2 button{text-align:left;border:0;border-radius:18px;padding:16px;background:#fff;cursor:pointer;font:16px Overpass,sans-serif;color:var(--ink)}
+.plans2 button b{display:block;font:400 26px/1.1 "Archivo Black",sans-serif}
+.plans2 button.best{background:var(--ink);color:#F1F5EC}.plans2 button.best b{color:var(--lime)}
+@media(max-width:600px){.plans2{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="230" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a><span id="who" class="muted"></span></div></header>
 <main class="wrap">
@@ -82,6 +87,7 @@ input:focus{outline:none;border-color:var(--path)}
    <div class="legend"><span><i style="background:#2E6B3F"></i>Target hit</span><span><i style="background:#F0735A"></i>Not yet</span><span><i style="background:#CBD5C4"></i>No data</span></div>
   </div>
   <div class="card s8"><h3>Walks and runs</h3><div id="acts"><p class="muted">Nothing yet. Record a walk or run in the app, or do one with your watch.</p></div></div>
+  <div class="card s12" id="plancard" style="background:var(--coral)"><div id="planbody"></div><div class="msg" id="m-plan" role="status"></div></div>
   <div class="card s4"><h3>Account</h3>
    <form id="f-pw" style="margin-top:6px">
     <label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
@@ -93,7 +99,7 @@ input:focus{outline:none;border-color:var(--path)}
    <button class="btn alt" style="width:100%" id="out">Sign out</button>
   </div>
  </div>
- <p class="muted" style="font-size:14px;margin-bottom:60px">Steps come from your phone or watch through the app and update each time it syncs. Cashback here is an estimate; your Wallet in the app is the official record. Upgrading to Plus is done in the app.</p>
+ <p class="muted" style="font-size:14px;margin-bottom:60px">Steps come from your phone or watch through the app and update each time it syncs. Cashback here is an estimate; your Wallet in the app is the official record.</p>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -164,7 +170,39 @@ async function load(){
    const d=new Date(r.started_at), km=(r.distance_m/1000).toFixed(2), mins=Math.round(r.duration_s/60);
    const src={outdo:'Recorded in Outdo',health_connect:'From your watch',whoop:'From WHOOP'}[r.source]||r.source;
    return `<div class="act">${svg}<div><b>${r.kind==='run'?'Run':'Walk'}, ${km} km</b><div class="muted" style="font-size:15px">${d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}, ${mins} min. ${src}</div></div></div>`;}).join('');}
+ await plan(plus);
  show('dash');
+}
+
+// ---------- Plus on the website: no app store cut ----------
+async function go(fn,body){
+ $('m-plan').textContent='';
+ const {data,error}=await sb.functions.invoke(fn,{body});
+ if(error){let m='That didn't work. Try again in a moment.';try{m=(await error.context.json()).error||m;}catch(_){}return say('m-plan',m);}
+ if(data&&data.url)location.href=data.url;
+}
+async function plan(plus){
+ const {data}=await sb.rpc('my_subscription');const sub=(data||[])[0];
+ const q=new URLSearchParams(location.search).get('plus');
+ let h='';
+ if(plus&&sub&&sub.store==='web'){
+  const end=new Date(sub.current_period_end).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  h=`<h3>You’re on Plus ${sub.plan==='annual'?'yearly':'monthly'}</h3><p style="margin:8px 0 0">${sub.cancel_at_period_end?'Plus ends on '+end+'. You can restart it any time before then.':'Renews on '+end+'.'}</p>
+   <button class="btn" style="margin-top:14px" id="manage">Switch plan, update card or cancel</button>`;
+ }else if(plus&&sub&&sub.store==='google_play'){
+  h='<h3>You’re on Plus through Google Play</h3><p style="margin:8px 0 0">Manage or cancel it in the Play Store, under Payments and subscriptions.</p>';
+ }else if(plus){
+  h='<h3>You’re on Plus</h3><p style="margin:8px 0 0">Thanks for testing Outdo.</p>';
+ }else{
+  h=`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, two £1 challenges a month and quarterly prizes. Your app switches to Plus straight away.</p>
+   <div class="plans2"><button class="best" id="annual"><b>£99.99 a year</b>Save £19.89: just £8.33 a month</button><button id="monthly"><b>£9.99 a month</b>Cancel any time</button></div>`;
+ }
+ if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
+ if(q==='cancelled'&&!plus)h='<p style="font-weight:800;margin:0 0 10px">No payment taken. You can go Plus whenever you’re ready.</p>'+h;
+ $('planbody').innerHTML=h;
+ if($('annual'))$('annual').onclick=()=>go('stripe-checkout',{plan:'annual'});
+ if($('monthly'))$('monthly').onclick=()=>go('stripe-checkout',{plan:'monthly'});
+ if($('manage'))$('manage').onclick=()=>go('stripe-portal',{});
 }
 load();
 </script></body></html>
