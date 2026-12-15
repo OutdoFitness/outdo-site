@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your dashboard | Outdo</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10251C;--paper:#E9EEE4;--paper2:#DFE6D8;--lime:#C5F58C;--path:#2E6B3F;--muted:#55665B;--coral:#F0735A;--coral2:#FBD9D0;--sky:#8CCBF2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif}
+a{color:var(--path)}:focus-visible{outline:3px solid var(--path);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:"Archivo Black",Overpass,sans-serif;font-weight:400;margin:0;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:26px}h3{font-size:19px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:rgba(233,238,228,.94);border-bottom:1px solid rgba(16,37,28,.08);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font:400 24px "Archivo Black",sans-serif;letter-spacing:-.03em}
+.logo svg{width:34px;height:34px}
+.btn{display:inline-block;background:var(--ink);color:var(--lime);border:0;border-radius:999px;padding:13px 22px;font:800 16px Overpass,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn[disabled]{opacity:.6}
+.linkbtn{background:none;border:0;color:var(--path);font:700 15px Overpass,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+.card{background:#fff;border-radius:24px;padding:22px}
+.dark{background:var(--ink);color:#F1F5EC}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper)}
+input:focus{outline:none;border-color:var(--path)}
+.msg{margin-top:12px;font-weight:700;min-height:1.5em}.ok{color:var(--path)}.err{color:#A33B20}
+.narrow{max-width:440px;margin:48px auto}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:24px 0 60px}
+.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:860px){.s4,.s6,.s8{grid-column:span 12}}
+.big{font:400 46px/1 "Archivo Black",sans-serif;letter-spacing:-.03em}
+.muted{color:var(--muted)}.dark .muted{color:#B9C9BE}
+.today{display:flex;gap:20px;align-items:center}
+.today svg{width:120px;height:120px;flex:none}
+.stat b{display:block;font:400 30px/1.1 "Archivo Black",sans-serif}.stat span{font-size:14px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:160px;margin-top:14px}
+.chart div{flex:1;border-radius:5px 5px 2px 2px;min-height:3px;position:relative}
+.legend{display:flex;gap:16px;font-size:14px;margin-top:10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.act{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(16,37,28,.08)}
+.act svg{width:64px;height:64px;flex:none;background:var(--paper);border-radius:12px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:var(--lime)}
+.pill.free{background:var(--paper2)}
+</style></head><body>
+<header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="230" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a><span id="who" class="muted"></span></div></header>
+<main class="wrap">
+<div id="v-in" class="narrow" hidden>
+ <h1>Sign in</h1>
+ <p class="muted">Use the email and password you set up in the Outdo app.</p>
+ <form class="card" id="f-in">
+  <label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+  <button class="btn" style="width:100%;margin-top:18px" id="b-in">Sign in</button>
+  <div class="msg" id="m-in" role="status"></div>
+  <p style="margin:6px 0 0"><button type="button" class="linkbtn" id="forgot">Forgot your password?</button></p>
+ </form>
+ <form class="card" id="f-forgot" hidden style="margin-top:14px">
+  <h3>Reset your password</h3>
+  <p class="muted" style="font-size:15px">We’ll email you a link to set a new one.</p>
+  <label for="fe">Email</label><input id="fe" type="email" autocomplete="email" required>
+  <button class="btn" style="width:100%;margin-top:16px" id="b-forgot">Email me a reset link</button>
+  <div class="msg" id="m-forgot" role="status"></div>
+ </form>
+ <p class="muted" style="font-size:15px">New to Outdo? <a href="index.html#join">Join the waitlist</a>. Running a campaign? <a href="dashboard.html">Partner sign-in</a>.</p>
+</div>
+
+<div id="v-dash" hidden>
+ <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-top:32px">
+  <div><p class="muted" style="margin:0" id="greet"></p><h1>Your dashboard</h1></div>
+  <span id="plan" class="pill"></span>
+ </div>
+ <div class="grid">
+  <div class="card dark s6"><div class="today"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none"/><circle id="tring" cx="50" cy="50" r="40" stroke="#F0735A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 50 50)"/></svg>
+   <div><div class="muted">Today</div><div class="big" id="tsteps">0</div><div class="muted" id="ttarget"></div><div id="tnote" style="font-weight:700;margin-top:6px"></div></div></div></div>
+  <div class="card s6"><h3>This month</h3>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+    <div class="stat"><b id="mdays">0</b><span>days on target</span></div>
+    <div class="stat"><b id="mavg">0</b><span>average steps a day</span></div>
+    <div class="stat"><b id="mkm">0 km</b><span>walked (estimated)</span></div>
+    <div class="stat"><b id="mcash">£0.00</b><span id="mcashnote">cashback estimate</span></div>
+   </div></div>
+  <div class="card s12"><h3>Your last 30 days</h3>
+   <div class="chart" id="chart" role="img" aria-label="Daily steps for the last 30 days"></div>
+   <div class="legend"><span><i style="background:#2E6B3F"></i>Target hit</span><span><i style="background:#F0735A"></i>Not yet</span><span><i style="background:#CBD5C4"></i>No data</span></div>
+  </div>
+  <div class="card s8"><h3>Walks and runs</h3><div id="acts"><p class="muted">Nothing yet. Record a walk or run in the app, or do one with your watch.</p></div></div>
+  <div class="card s4"><h3>Account</h3>
+   <form id="f-pw" style="margin-top:6px">
+    <label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
+    <label for="np2">Type it again</label><input id="np2" type="password" minlength="8" autocomplete="new-password" required>
+    <button class="btn" style="width:100%;margin-top:14px" id="b-pw">Change password</button>
+    <div class="msg" id="m-pw" role="status"></div>
+   </form>
+   <p style="margin:6px 0"><a href="delete-account.html">Delete my account</a></p>
+   <button class="btn alt" style="width:100%" id="out">Sign out</button>
+  </div>
+ </div>
+ <p class="muted" style="font-size:14px;margin-bottom:60px">Steps come from your phone or watch through the app and update each time it syncs. Cashback here is an estimate; your Wallet in the app is the official record. Upgrading to Plus is done in the app.</p>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
+const say=(id,t,ok)=>{const m=$(id);m.className='msg '+(ok?'ok':'err');m.textContent=t;};
+
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const ymd=d=>d.toISOString().slice(0,10);
+function show(v){$('v-in').hidden=v!=='in';$('v-dash').hidden=v!=='dash';}
+$('forgot').onclick=()=>{$('f-forgot').hidden=false;$('fe').value=$('e').value;$('fe').focus();};
+$('f-forgot').onsubmit=async e=>{e.preventDefault();$('b-forgot').disabled=true;
+ const {error}=await sb.auth.resetPasswordForEmail($('fe').value.trim(),{redirectTo:'https://outdofitness.github.io/outdo-site/reset.html'});
+ $('b-forgot').disabled=false;
+ if(error&&/rate|limit/i.test(error.message))return say('m-forgot','Too many requests. Wait a few minutes and try again.');
+ say('m-forgot','If that email has an Outdo account, a reset link is on its way. Check your inbox and spam folder.',true);};
+$('f-in').onsubmit=async e=>{e.preventDefault();$('b-in').disabled=true;say('m-in','',true);
+ const {error}=await sb.auth.signInWithPassword({email:$('e').value.trim(),password:$('p').value});$('b-in').disabled=false;
+ if(error)return say('m-in',/confirm/i.test(error.message)?'Confirm your email first using the link we sent, then sign in.':'That email and password don\'t match an Outdo account.');
+ load();};
+$('f-pw').onsubmit=async e=>{e.preventDefault();
+ if($('np').value.length<8)return say('m-pw','Use at least 8 characters.');
+ if($('np').value!==$('np2').value)return say('m-pw','The two passwords don\'t match.');
+ $('b-pw').disabled=true;const {error}=await sb.auth.updateUser({password:$('np').value});$('b-pw').disabled=false;
+ if(error)return say('m-pw',/different|same/i.test(error.message)?'Choose a password you haven\'t used before.':'Password not changed. Sign out, sign in again and retry.');
+ $('f-pw').reset();say('m-pw','Password changed. Use it next time you sign in, here or in the app.',true);};
+$('out').onclick=async()=>{await sb.auth.signOut();show('in');$('who').textContent='';};
+
+async function load(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){show('in');return;}
+ const uid=session.user.id;
+ const since=new Date(Date.now()-40*864e5);
+ const [prof,days,acts,tgt]=await Promise.all([
+  sb.from('profiles').select('first_name, membership, height_cm').eq('id',uid).maybeSingle(),
+  sb.from('daily_totals').select('day, steps, walking_m').gte('day',ymd(since)).order('day'),
+  sb.from('activities').select('kind, started_at, duration_s, distance_m, source, route_json').in('kind',['walk','run']).order('started_at',{ascending:false}).limit(8),
+  sb.from('targets').select('steps').eq('user_id',uid).maybeSingle()]);
+ const p=prof.data||{first_name:'there',membership:'free'};
+ $('who').textContent=p.first_name; $('greet').textContent='Hello '+p.first_name;
+ const plus=p.membership==='plus'; $('plan').textContent=plus?'Plus member':'Free member'; $('plan').className='pill'+(plus?'':' free');
+ const byDay=new Map((days.data||[]).map(r=>[r.day,r]));
+ const list=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*864e5);const r=byDay.get(ymd(d));list.push({day:ymd(d),steps:r&&r.steps!=null?r.steps:null,m:r?r.walking_m:null});}
+ // Target: from the server if set, otherwise about 10% above your recent 7-day average (what the app starts you on).
+ const recent=list.slice(-8,-1).map(x=>x.steps).filter(x=>x!=null);
+ const avg7=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;
+ const target=(tgt.data&&tgt.data.steps)||Math.max(1000,Math.round(avg7*1.1/50)*50);
+ const today=list[list.length-1].steps||0, pct=target?today/target:0, hit=pct>=1, col=hit?'#C5F58C':'#F0735A';
+ $('tsteps').textContent=fmt(today); $('ttarget').textContent='of '+fmt(target)+' steps';
+ $('tring').style.strokeDashoffset=251.3*(1-Math.min(1,pct)); $('tring').style.stroke=col;
+ $('tnote').textContent=hit?'Target hit today':fmt(Math.max(0,target-today))+' steps to go'; $('tnote').style.color=col;
+ const lr=$('logoring'),ls=$('logosteps'); lr.style.strokeDashoffset=238.8*(1-Math.max(.03,Math.min(1,pct))); lr.style.stroke=col; ls.style.fill=col;
+ const month=list.filter(x=>x.day.slice(0,7)===ymd(new Date()).slice(0,7));
+ const valid=month.filter(x=>x.steps!=null);
+ $('mdays').textContent=valid.filter(x=>x.steps>=target).length;
+ $('mavg').textContent=fmt(valid.length?valid.reduce((a,b)=>a+b.steps,0)/valid.length:0);
+ const stride=(p.height_cm?p.height_cm*.414:70.4)/100;
+ $('mkm').textContent=(valid.reduce((a,b)=>a+(b.m||b.steps*stride),0)/1000).toFixed(1)+' km';
+ const cash=Math.min(300,valid.reduce((a,b)=>{const s=Math.min(1,b.steps/target);return a+(s>=.5?s*75/7:0);},0));
+ $('mcash').textContent='£'+(cash/100).toFixed(2); $('mcashnote').textContent=plus?'cashback estimate':'with Plus, you’d have earned about';
+ const max=Math.max(target,...list.map(x=>x.steps||0),1);
+ $('chart').innerHTML=list.map(x=>`<div title="${x.day}: ${x.steps==null?'no data':fmt(x.steps)+' steps'}" style="height:${x.steps==null?2:Math.max(2,x.steps/max*100)}%;background:${x.steps==null?'#CBD5C4':x.steps>=target?'#2E6B3F':'#F0735A'}"></div>`).join('');
+ const a=acts.data||[];
+ if(a.length){$('acts').innerHTML=a.map(r=>{
+   let svg='';const rt=r.route_json;
+   if(rt&&rt.length>1){const xs=rt.map(q=>q[0]),ys=rt.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const k=Math.cos((y0+y1)/2*Math.PI/180);const w=Math.max(1e-6,(x1-x0)*k),h=Math.max(1e-6,y1-y0),sc=52/Math.max(w,h);
+     svg=`<svg viewBox="0 0 64 64"><polyline fill="none" stroke="#2E6B3F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${rt.map(q=>[(6+(q[0]-x0)*k*sc+(52-w*sc)/2).toFixed(1),(6+(y1-q[1])*sc+(52-h*sc)/2).toFixed(1)].join(',')).join(' ')}"/></svg>`;}
+   else svg='<svg viewBox="0 0 64 64"><text x="32" y="38" text-anchor="middle" font-size="22">'+(r.kind==='run'?'🏃':'🚶')+'</text></svg>';
+   const d=new Date(r.started_at), km=(r.distance_m/1000).toFixed(2), mins=Math.round(r.duration_s/60);
+   const src={outdo:'Recorded in Outdo',health_connect:'From your watch',whoop:'From WHOOP'}[r.source]||r.source;
+   return `<div class="act">${svg}<div><b>${r.kind==='run'?'Run':'Walk'}, ${km} km</b><div class="muted" style="font-size:15px">${d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}, ${mins} min. ${src}</div></div></div>`;}).join('');}
+ show('dash');
+}
+load();
+</script></body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set a new password | Outdo</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10251C;--paper:#E9EEE4;--paper2:#DFE6D8;--lime:#C5F58C;--path:#2E6B3F;--muted:#55665B;--coral:#F0735A;--coral2:#FBD9D0;--sky:#8CCBF2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif}
+a{color:var(--path)}:focus-visible{outline:3px solid var(--path);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:"Archivo Black",Overpass,sans-serif;font-weight:400;margin:0;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(36px,5vw,56px)}h2{font-size:26px}h3{font-size:19px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:rgba(233,238,228,.94);border-bottom:1px solid rgba(16,37,28,.08);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font:400 24px "Archivo Black",sans-serif;letter-spacing:-.03em}
+.logo svg{width:34px;height:34px}
+.btn{display:inline-block;background:var(--ink);color:var(--lime);border:0;border-radius:999px;padding:13px 22px;font:800 16px Overpass,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn[disabled]{opacity:.6}
+.linkbtn{background:none;border:0;color:var(--path);font:700 15px Overpass,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+.card{background:#fff;border-radius:24px;padding:22px}
+.dark{background:var(--ink);color:#F1F5EC}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper)}
+input:focus{outline:none;border-color:var(--path)}
+.msg{margin-top:12px;font-weight:700;min-height:1.5em}.ok{color:var(--path)}.err{color:#A33B20}
+.narrow{max-width:440px;margin:48px auto}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:24px 0 60px}
+.s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:860px){.s4,.s6,.s8{grid-column:span 12}}
+.big{font:400 46px/1 "Archivo Black",sans-serif;letter-spacing:-.03em}
+.muted{color:var(--muted)}.dark .muted{color:#B9C9BE}
+.today{display:flex;gap:20px;align-items:center}
+.today svg{width:120px;height:120px;flex:none}
+.stat b{display:block;font:400 30px/1.1 "Archivo Black",sans-serif}.stat span{font-size:14px;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:160px;margin-top:14px}
+.chart div{flex:1;border-radius:5px 5px 2px 2px;min-height:3px;position:relative}
+.legend{display:flex;gap:16px;font-size:14px;margin-top:10px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.act{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(16,37,28,.08)}
+.act svg{width:64px;height:64px;flex:none;background:var(--paper);border-radius:12px}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:var(--lime)}
+.pill.free{background:var(--paper2)}
+</style></head><body>
+<header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="230" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a><span id="who" class="muted"></span></div></header>
+<main class="wrap">
+<div class="narrow">
+ <h1>Set a new password</h1>
+ <div id="wait" class="card" style="margin-top:20px"><p class="muted" style="margin:0">Checking your reset link…</p></div>
+ <form class="card" id="f-new" hidden style="margin-top:20px">
+  <label for="n1">New password</label><input id="n1" type="password" minlength="8" autocomplete="new-password" required>
+  <label for="n2">Type it again</label><input id="n2" type="password" minlength="8" autocomplete="new-password" required>
+  <button class="btn" style="width:100%;margin-top:18px" id="b-new">Save new password</button>
+  <div class="msg" id="m-new" role="status"></div>
+ </form>
+ <div class="card" id="bad" hidden style="margin-top:20px"><p style="margin:0">This reset link has expired or was already used. <a href="account.html">Request a new one</a>.</p></div>
+ <div class="card" id="done" hidden style="margin-top:20px"><h3>Password changed</h3><p style="margin:8px 0 0">Sign in with your new password in the Outdo app, or <a href="account.html">see your dashboard</a>.</p></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
+const say=(id,t,ok)=>{const m=$(id);m.className='msg '+(ok?'ok':'err');m.textContent=t;};
+
+let ready=false;
+const ok=()=>{ready=true;$('wait').hidden=true;$('f-new').hidden=false;$('n1').focus();};
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='PASSWORD_RECOVERY'||ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))ok();});
+setTimeout(()=>{if(!ready){$('wait').hidden=true;$('bad').hidden=false;}},4000);
+$('f-new').onsubmit=async e=>{e.preventDefault();
+ if($('n1').value.length<8)return say('m-new','Use at least 8 characters.');
+ if($('n1').value!==$('n2').value)return say('m-new','The two passwords don\'t match.');
+ $('b-new').disabled=true;const {error}=await sb.auth.updateUser({password:$('n1').value});$('b-new').disabled=false;
+ if(error)return say('m-new',/different|same/i.test(error.message)?'Choose a password you haven\'t used before.':'That didn\'t work. Request a new reset link and try again.');
+ $('f-new').hidden=true;$('done').hidden=false;};
+</script></body></html>
