@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#10251C;--paper:#E9EEE4;--paper2:#DFE6D8;--lime:#C5F58C;--path:#2E6B3F;--way:#F2C14E;--muted:#55665B}
+:root{--ink:#10251C;--paper:#E9EEE4;--paper2:#DFE6D8;--lime:#C5F58C;--path:#2E6B3F;--way:#F2C14E;--muted:#55665B;--coral:#F0735A;--coral2:#FBD9D0;--sky:#8CCBF2;--bronze:#C48B61;--silver:#C5CBD0;--gold:#E9C65E;--plat:#B8C6E8}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Overpass,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--path)}img{max-width:100%}
@@ -37,6 +37,21 @@ nav .btn{padding:10px 18px;font-size:15px;margin-left:22px}
 .arrow{width:46px;height:46px;border-radius:50%;background:var(--way);display:grid;place-items:center;flex:none}
 .arrow svg{width:22px;height:22px}
 .hint{font-size:15px;color:var(--muted);margin-top:10px}
+.sells{display:grid;gap:14px}
+.sell{display:block;border-radius:24px;padding:22px 24px;text-decoration:none;color:var(--ink)}
+.sell b{display:block;font:400 30px/1.05 "Archivo Black",sans-serif;letter-spacing:-.02em;margin-bottom:8px}
+.sell span{font-size:16px}
+.coralcard{background:var(--coral)}.skycard{background:var(--sky)}
+/* footsteps down the side of the whole page */
+.rail{position:fixed;left:14px;top:84px;bottom:18px;width:34px;z-index:4;pointer-events:none}
+.foot{position:absolute;width:13px;height:22px;opacity:.13;transition:opacity .25s,fill .25s;fill:var(--ink)}
+.foot.on{opacity:.95;fill:var(--coral)}
+.rail.done .foot.on{fill:var(--path)}
+.railcount{position:fixed;left:8px;bottom:10px;z-index:4;font:800 12px Overpass,sans-serif;color:var(--ink);background:var(--paper);border-radius:999px;padding:3px 8px;box-shadow:0 0 0 1px rgba(16,37,28,.12)}
+main,footer{padding-left:0}
+@media(min-width:861px){body{padding-left:44px}header{margin-left:-44px;padding-left:44px}}
+@media(max-width:860px){.rail{left:2px;width:20px}.foot{transform:scale(.6)}.railcount{display:none}body{padding-left:14px}header{margin-left:-14px;padding-left:14px}.wrap{padding:0 18px}}
+.logo svg{width:36px;height:36px}
 @media(max-width:860px){.hero{grid-template-columns:1fr}}
 /* the walk */
 .walk{position:relative;height:620vh;margin-top:30px}
@@ -57,7 +72,7 @@ nav .btn{padding:10px 18px;font-size:15px;margin-left:22px}
 .read{position:absolute;left:18px;right:18px;bottom:18px;background:var(--ink);color:#F1F5EC;border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
 .ring{width:84px;height:84px}
 .ring circle{fill:none;stroke-width:9}
-.ring .bg{stroke:rgba(255,255,255,.12)}.ring .fg{stroke:var(--lime);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.ring .bg{stroke:rgba(255,255,255,.12)}.ring .fg{stroke:var(--coral);transition:stroke .3s;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
 .steps{font:400 40px/1 "Archivo Black",sans-serif;letter-spacing:-.03em}
 .of{font-size:15px;color:#B9C9BE}
 .money{text-align:right}.money b{display:block;font:400 30px/1 "Archivo Black",sans-serif;color:var(--lime)}.money span{font-size:14px;color:#B9C9BE}
@@ -88,10 +103,22 @@ input[type=range]{width:100%;accent-color:var(--lime);height:34px}
 .out b{display:block;font:400 28px/1.1 "Archivo Black",sans-serif;color:var(--lime)}
 .out span{font-size:14px;color:#B9C9BE}
 .calc p{color:#C9D6CD;font-size:15px;margin-top:16px}
+.most{background:var(--coral);color:var(--ink)}
+.most .lead{color:var(--ink)}
+.stack{display:flex;gap:6px;height:150px;margin:10px 0 24px;align-items:stretch}
+.chunk{background:var(--ink);color:#F1F5EC;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;min-width:96px;overflow:hidden}
+.chunk b{font:400 28px/1 "Archivo Black",sans-serif;color:var(--lime)}.chunk span{font-size:13px;margin-top:6px;color:#C9D6CD}
+.chunk.b2{background:#1E3B2C}.chunk.b3{background:var(--path)}.chunk.b3 b{color:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sum div{background:var(--coral2);border-radius:20px;padding:18px}
+.sum b{display:block;font:400 clamp(34px,5vw,56px)/1 "Archivo Black",sans-serif;letter-spacing:-.03em}
+.sum span{font-weight:700}
+.small{font-size:15px;margin-top:20px}
+@media(max-width:860px){.stack{flex-direction:column;height:auto}.chunk{min-height:70px}.sum{grid-template-columns:1fr}}
 /* leagues */
 .ladder{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;margin-top:30px}
 .rung{background:#fff;border-radius:18px 18px 6px 6px;padding:14px 12px;font-weight:800}
-.rung small{display:block;font-weight:600;color:var(--muted);font-size:13px}
+.rung small{display:block;font-weight:600;color:rgba(16,37,28,.7);font-size:13px}
 .races{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
 .race{border-top:4px solid var(--path);padding-top:12px}
 .race p{font-size:16px}
@@ -126,21 +153,20 @@ footer{background:var(--ink);color:#B9C9BE;padding:40px 0 60px;font-size:15px}fo
   .flag{top:10px;left:10px;font-size:14px}}
 @media (prefers-reduced-motion: reduce){.stage{transition:none}.flag{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
-<header><div class="wrap bar"><a class="logo" href="index.html"><img src="img/icon.png" alt="">outdo</a>
+<header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="234" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a>
 <nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="#compete">Compete</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#employers">Employers</a><a href="dashboard.html">Partner sign-in</a><a class="btn" href="#join">Join the waitlist</a></nav></div></header>
 <main>
 <div class="wrap hero">
  <div>
-  <h1>Beat yesterday’s you.</h1>
-  <p>Outdo sets a daily step target from your own walking, then pays you back for hitting it. You compete on effort, not leg length, so a walker can top the board next to a marathon runner.</p>
-  <div class="ctas"><a class="btn" href="#join">Join the waitlist</a><a class="btn alt" href="#earn">See what you could earn</a></div>
+  <h1>Get paid to walk.</h1>
+  <p>Outdo sets a daily step target from your own walking and pays you back for hitting it. And you only ever race people at your level.</p>
+  <div class="ctas"><a class="btn" href="#join">Join the waitlist</a><a class="btn alt" href="#most">See what you could earn</a></div>
  </div>
- <div>
-  <div class="waymark"><span class="arrow"><svg viewBox="0 0 24 24"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="#10251C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Start walking: scroll down</div>
-  <p class="hint">For adults in the UK. Works with Health Connect, Garmin, Fitbit, Samsung and WHOOP, or just your phone.</p>
+ <div class="sells">
+  <a class="sell coralcard" href="#most"><b>Up to £300 a year back</b><span>Cashback for hitting your own target, monthly challenges and quarterly prizes. That’s three times what Plus costs.</span></a>
+  <a class="sell skycard" href="#compete"><b>Fair to everyone</b><span>Your target is yours, and you race people who walk like you. A walker can win next to a marathon runner.</span></a>
  </div>
 </div>
-
 <section class="walk" id="walk" aria-label="How Outdo works, as a walk">
  <div class="wrap pin">
   <div class="stage-text" aria-live="polite"><div class="stage on" data-i="0"><div class="km">Your own target</div><h2>Set from your walking, not anyone else’s.</h2><p>Outdo looks at your last week and sets a daily target a little above it. Busy office days ask for less, your gym day asks for more, and the weekly total stays the same.</p></div><div class="stage" data-i="1"><div class="km">Half way</div><h2>At half your target, the money starts.</h2><p>Reach 50% of today’s target and you’re earning. On a 9,700 step day that’s 4,850 steps.</p></div><div class="stage" data-i="2"><div class="km">Every step counts</div><h2>Each step adds a little more.</h2><p>Walk 73% of your target and you earn 73% of the day. No all-or-nothing, no wasted effort.</p></div><div class="stage" data-i="3"><div class="km">Target hit</div><h2>Full day banked.</h2><p>Hit 100% and the whole day pays out, about 10.7p. Up to £3 a month from steps, plus two £1 challenges.</p></div><div class="stage" data-i="4"><div class="km">Week Street, 1 km</div><h2>Every kilometre is a race.</h2><p>Every road and path is split into 1 km segments. Walk or run one and you get a time, and see where you rank against people near you.</p></div><div class="stage" data-i="5"><div class="km">Path Champion</div><h2>Do it most, and name it.</h2><p>Whoever covers a segment most often in a month becomes its Path Champion and can name it. Walkers win it as often as runners.</p></div></div>
@@ -177,15 +203,27 @@ footer{background:var(--ink);color:#B9C9BE;padding:40px 0 60px;font-size:15px}fo
  </div>
 </div></section>
 
+<section class="block most" id="most"><div class="wrap">
+ <h2>The most you could earn.</h2>
+ <p class="lead">Hit 100% of your target every day, finish both challenges every month and win your league’s top prize each quarter. Here’s the year with Plus:</p>
+ <div class="stack" role="img" aria-label="Up to £36 from steps, £24 from challenges and £240 from championship prizes: £300 a year">
+  <div class="chunk" style="flex:36"><b>£36</b><span>Steps: up to £3 a month</span></div>
+  <div class="chunk b2" style="flex:24"><b>£24</b><span>Challenges: two £1 a month</span></div>
+  <div class="chunk b3" style="flex:240"><b>£240</b><span>Championships: up to £60 a quarter</span></div>
+ </div>
+ <div class="sum"><div><b>£300</b><span>a year at most</span></div><div><b>£25</b><span>a month on average</span></div><div><b>3×</b><span>what Plus costs (£99.99 a year)</span></div></div>
+ <p class="small">Most people won’t win every prize. Steps and challenges alone are worth up to £60 a year, more than half the cost of Plus. Rewards are capped at £5 a month, plus one championship prize per quarter. Cash rewards start once our payout service is approved.</p>
+</div></section>
+
 <section class="block" id="compete" style="background:var(--paper2)"><div class="wrap">
  <h2>Race people at your level.</h2>
  <p class="lead">Your league comes from your usual daily steps, and every league runs the same four races each quarter. The top 25 in each race win a prize: 600 winners every quarter.</p>
  <div class="ladder" aria-label="Leagues by average daily steps">
-  <div class="rung" style="height:90px">Foundation<small>under 3,000</small></div>
-  <div class="rung" style="height:118px">Bronze<small>3,000 to 4,999</small></div>
-  <div class="rung" style="height:146px">Silver<small>5,000 to 7,499</small></div>
-  <div class="rung" style="height:174px">Gold<small>7,500 to 9,999</small></div>
-  <div class="rung" style="height:202px">Platinum<small>10,000 to 14,999</small></div>
+  <div class="rung" style="height:90px;border-top:8px solid #A6BDB0">Foundation<small>under 3,000</small></div>
+  <div class="rung" style="height:118px;background:var(--bronze)">Bronze<small>3,000 to 4,999</small></div>
+  <div class="rung" style="height:146px;background:var(--silver)">Silver<small>5,000 to 7,499</small></div>
+  <div class="rung" style="height:174px;background:var(--gold)">Gold<small>7,500 to 9,999</small></div>
+  <div class="rung" style="height:202px;background:var(--plat)">Platinum<small>10,000 to 14,999</small></div>
   <div class="rung" style="height:230px;background:var(--ink);color:var(--lime)">Elite<small style="color:#B9C9BE">15,000 and up</small></div>
  </div>
  <div class="races">
@@ -268,6 +306,7 @@ function draw(p){
   const pt=route.getPointAtLength(L*p); walker.setAttribute('cx',pt.x); walker.setAttribute('cy',pt.y);
   const s=Math.round(stepsAt(p)); $('steps').textContent=s.toLocaleString('en-GB');
   $('ringfg').style.strokeDashoffset=226.2*(1-Math.min(1,s/TARGET));
+  $('ringfg').style.stroke=s>=TARGET?'#C5F58C':'#F0735A';
   const m=earn(s); $('money').textContent=m.toFixed(1)+'p';
   $('moneynote').textContent=s<TARGET/2?'starts at 4,850':s>=TARGET?'full day banked':'earned so far';
   const i=Math.min(stages.length-1,Math.floor(p*stages.length*0.999));
@@ -289,6 +328,22 @@ function onScroll(){
   draw(-r.top/(r.height-vh));
 }
 if(reduce){draw(1);}else{addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});onScroll();}
+
+// ---------- Footsteps down the side, and the logo filling as you go ----------
+const rail=document.createElement('div');rail.className='rail';rail.setAttribute('aria-hidden','true');
+const FEET=46, foot='<svg class="foot" viewBox="0 0 13 22"><ellipse cx="6.5" cy="8" rx="5.5" ry="7.5"/><ellipse cx="6.5" cy="19" rx="4" ry="3"/></svg>';
+for(let i=0;i<FEET;i++){const w=document.createElement('div');w.innerHTML=foot;const f=w.firstChild;f.style.top=(i/(FEET-1)*100)+'%';f.style.left=(i%2?16:2)+'px';f.style.transform='rotate('+(i%2?8:-8)+'deg)';rail.appendChild(f);}
+document.body.appendChild(rail);
+const count=document.createElement('div');count.className='railcount';document.body.appendChild(count);
+const feet=[...rail.children], ring=$('logoring'), lsteps=$('logosteps');
+function railUpdate(){
+  const p=Math.max(0,Math.min(1,scrollY/(document.documentElement.scrollHeight-innerHeight)));
+  feet.forEach((f,i)=>f.classList.toggle('on',i<Math.round(p*FEET)));
+  const done=p>0.985; rail.classList.toggle('done',done);
+  ring.style.strokeDashoffset=238.8*(1-Math.max(0.02,p)); const c=done?'#C5F58C':'#F0735A'; ring.style.stroke=c; lsteps.style.fill=c;
+  count.textContent=Math.round(p*10000).toLocaleString('en-GB')+' steps';
+}
+addEventListener('scroll',()=>requestAnimationFrame(railUpdate),{passive:true});railUpdate();
 
 // ---------- Earnings calculator (same rules as the app) ----------
 const tE=$('t'),sE=$('s'),dE=$('d');
