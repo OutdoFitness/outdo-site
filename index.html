@@ -1,13 +1,188 @@
 <!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Home | Outdo</title><meta name="description" content="Outdo: step tracking that rewards you for beating your own targets."><style>*{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:32px 20px 64px}a{color:#C5F58C}
-header{display:flex;align-items:center;gap:10px;margin-bottom:28px}header a{text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.5px}
-header span{color:#C5F58C}h1{font-size:34px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:28px 0 6px;color:#C5F58C}
-.muted{color:#A9BDB0}.card{background:#243E30;border-radius:16px;padding:18px 20px;margin:16px 0}nav a{margin-right:18px}
-footer{margin-top:48px;font-size:14px;color:#A9BDB0}ul{padding-left:20px}</style></head>
-<body><main><header><a href="index.html">outdo<span>.</span></a></header><h1>Your biggest competition is yesterday's you.</h1>
-<p class="muted">Outdo sets you a personal daily step target, tracks your progress and rewards you for beating it.</p>
-<div class="card"><h2>Coming soon to Google Play</h2><p>Outdo is in private testing. It is for adults aged 18 and over in the UK.</p></div>
-<ul><li>A personal target that adapts to you each week</li><li>Leaderboards that compare effort, not just raw steps</li><li>Fortnightly challenges and quarterly championships</li><li>Cashback rewards for Plus members (launching after regulatory approval)</li></ul>
-<footer><nav><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="delete-account.html">Delete account</a><a href="support.html">Support</a></nav>
-<p>Outdo Fitness, Maidstone, Kent, UK. Contact: <a href="mailto:jaredglassreceptek@gmail.com">jaredglassreceptek@gmail.com</a></p></footer></main></body></html>
+<title>Outdo: beat yesterday's you</title><meta name="description" content="Outdo gives you a daily step target that adapts to you and rewards you for hitting it. Join the UK waitlist.">
+<meta property="og:title" content="Outdo: beat yesterday's you"><meta property="og:description" content="Outdo gives you a daily step target that adapts to you and rewards you for hitting it. Join the UK waitlist."><meta property="og:image" content="img/icon.png">
+<link rel="icon" href="favicon.png"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#10251C;color:#F4F1EA;font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#C5F58C}.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.6px}
+.logo img{width:34px;height:34px;border-radius:9px}.logo i{color:#C5F58C;font-style:normal}
+.top nav a{color:#F4F1EA;text-decoration:none;margin-left:22px;font-weight:600;font-size:15px;opacity:.85}.top nav a:hover{opacity:1}
+.btn{display:inline-block;background:#C5F58C;color:#10251C;font-weight:800;border:0;border-radius:999px;padding:14px 26px;font-size:16px;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.05)}.btn.ghost{background:transparent;color:#F4F1EA;box-shadow:inset 0 0 0 2px #3C5A48}
+.btn[disabled]{opacity:.6;cursor:default}
+.card{background:#1B3527;border-radius:22px;padding:26px}
+.muted{color:#A9BDB0}.lime{color:#C5F58C}.small{font-size:14px}
+input,select{width:100%;background:#10251C;color:#F4F1EA;border:2px solid #3C5A48;border-radius:14px;padding:13px 15px;font:inherit;font-size:16px}
+input:focus,select:focus{outline:none;border-color:#C5F58C}label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px;color:#CFDCD3}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#CFDCD3;margin-top:14px;font-weight:400}.check input{width:auto;margin-top:4px}
+.msg{margin-top:14px;font-weight:600;min-height:1.6em}.msg.ok{color:#C5F58C}.msg.err{color:#FFB4A2}
+.hp{position:absolute;left:-9999px}
+footer{border-top:1px solid #243E30;margin-top:80px;padding:30px 0 50px;font-size:14px;color:#A9BDB0}footer .links a{margin-right:18px}
+@media (max-width:760px){.top nav a.hide-m{display:none}}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 0 70px}
+.eyebrow{display:inline-block;background:#243E30;color:#C5F58C;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:7px 14px}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-2px;margin:18px 0 18px;font-weight:900}
+h1 em{font-style:normal;color:#C5F58C}.lead{font-size:20px;color:#CFDCD3;max-width:540px;margin:0 0 28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}.trust{margin-top:22px;font-size:14px;color:#A9BDB0}
+.phone{width:300px;margin:0 auto;background:#0B1A13;border-radius:44px;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 0 0 2px #2A4636;position:relative}
+.screen{background:#10251C;border-radius:32px;padding:22px 18px 18px;min-height:560px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:18px}.ph-top i{color:#C5F58C;font-style:normal}
+.ph-day{font-size:11px;letter-spacing:.08em;color:#A9BDB0;margin-top:14px;font-weight:700}.ph-h{font-weight:900;font-size:21px;margin:2px 0 14px}
+.ring{width:190px;height:190px;margin:0 auto;border-radius:50%;background:conic-gradient(#C5F58C 0 100%,#243E30 0);display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:14px;background:#10251C;border-radius:50%}
+.ring div{position:relative;z-index:1;text-align:center}.ring b{display:block;font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1}
+.ring small{font-size:11px;color:#A9BDB0}.hit{text-align:center;color:#C5F58C;font-weight:700;font-size:13px;margin:10px 0 14px}
+.ph-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{background:#1B3527;border-radius:16px;padding:12px}
+.mini small{display:block;font-size:11px;color:#A9BDB0}.mini b{font-size:22px;font-weight:900}
+.duel{margin-top:10px;background:#C5F58C;color:#10251C;border-radius:16px;padding:12px 14px;font-size:13px;font-weight:700}
+.duel b{font-size:16px;font-weight:900;display:block}
+.float{position:absolute;right:-34px;top:56px;background:#F4F1EA;color:#10251C;border-radius:16px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 16px 30px rgba(0,0,0,.35)}
+.float.two{left:-30px;right:auto;top:auto;bottom:-16px}
+section{padding:70px 0}h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.2px;line-height:1.08;margin:0 0 14px;font-weight:900}
+.sub{color:#CFDCD3;font-size:19px;max-width:640px;margin:0 0 36px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.num{width:42px;height:42px;border-radius:12px;background:#C5F58C;color:#10251C;display:grid;place-items:center;font-weight:900;font-size:19px;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:21px;letter-spacing:-.3px}.card p{margin:0;color:#CFDCD3}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.feat .card{padding:22px}
+.feat .ic{font-size:26px;margin-bottom:8px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{display:flex;flex-direction:column}.plan.best{background:#F4F1EA;color:#10251C}.plan.best p,.plan.best li{color:#2B3F33}
+.tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#243E30;color:#C5F58C;border-radius:999px;padding:5px 11px;margin-bottom:12px}
+.plan.best .tag{background:#10251C}.price{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1}.price small{font-size:16px;font-weight:600;letter-spacing:0}
+.plan ul{list-style:none;padding:0;margin:18px 0 0}.plan li{padding:6px 0 6px 28px;position:relative;color:#CFDCD3}
+.plan li:before{content:"";position:absolute;left:0;top:11px;width:16px;height:16px;border-radius:50%;background:#C5F58C}
+.plan.best li:before{background:#10251C}.save{align-self:flex-start;display:inline-block;margin-top:10px;background:#C5F58C;color:#10251C;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
+.plan.best .save{background:#10251C;color:#C5F58C}
+.note{font-size:13px;color:#A9BDB0;margin-top:16px}
+.emp{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.stat{margin:0 0 14px;padding-left:16px;border-left:3px solid #C5F58C}.stat b{display:block;font-size:19px;font-weight:800;color:#F4F1EA}
+.join{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.seg{display:flex;background:#10251C;border-radius:999px;padding:4px;margin-bottom:8px}
+.seg button{flex:1;border:0;background:transparent;color:#CFDCD3;font:inherit;font-weight:700;padding:10px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#C5F58C;color:#10251C}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.faq details{background:#1B3527;border-radius:16px;padding:18px 22px;margin-bottom:10px}.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:#CFDCD3;margin:10px 0 0}
+@media (max-width:900px){.hero,.emp,.join{grid-template-columns:1fr}.grid3,.plans{grid-template-columns:1fr}.feat{grid-template-columns:1fr 1fr}.float{display:none}.grid2{grid-template-columns:1fr}}
+@media (max-width:520px){.feat{grid-template-columns:1fr}.two{grid-template-columns:1fr}}</style></head><body>
+<div class="wrap"><div class="top"><a class="logo" href="index.html"><img src="img/icon.png" alt=""><span>outdo<i>.</i></span></a>
+<nav><a class="hide-m" href="index.html#how">How it works</a><a class="hide-m" href="index.html#plans">Plans</a><a class="hide-m" href="index.html#employers">Employers</a><a href="dashboard.html">Partner sign-in</a></nav></div></div>
+<div class="wrap">
+<div class="hero">
+ <div>
+  <span class="eyebrow">Now in testing · UK</span>
+  <h1>Beat <em>yesterday's</em> you.</h1>
+  <p class="lead">Outdo gives you a daily step target that adapts to you, then rewards you for hitting it. Compete on effort, not just raw steps, so a walker can top the board alongside a marathon runner.</p>
+  <div class="ctas"><a class="btn" href="#join">Join the waitlist</a><a class="btn ghost" href="#employers">For employers</a></div>
+  <p class="trust">Works with Health Connect, Garmin, Fitbit and WHOOP. Adults 18+.</p>
+ </div>
+ <div class="phone" aria-hidden="true"><div class="screen">
+  <div class="ph-top"><span>outdo<i>.</i></span></div>
+  <div class="ph-day">THURSDAY · YOUR DAILY TARGET</div><div class="ph-h">Make today count.</div>
+  <div class="ring"><div><small>TODAY'S STEPS</small><b>10,754</b><small>of 9,700</small></div></div>
+  <div class="hit">Target hit today</div>
+  <div class="ph-row"><div class="mini"><small>Most Steps</small><b>#11</b></div><div class="mini"><small>This week</small><b class="lime">+6%</b></div></div>
+  <div class="duel">Duel vs Ruby · 3 days left<b>You're ahead by 8%</b></div>
+ </div>
+ <div class="float">Day earned ✓</div><div class="float two">Local Legend 👑</div></div>
+</div>
+</div>
+
+<section id="how"><div class="wrap">
+ <h2>How it works</h2><p class="sub">No gym, no plan to follow. Just move a bit more than you normally do.</p>
+ <div class="grid3">
+  <div class="card"><div class="num">1</div><h3>Connect your device</h3><p>Steps come straight from your phone or watch, so every number is real. Nobody can type steps in.</p></div>
+  <div class="card"><div class="num">2</div><h3>Get your personal target</h3><p>Your target is set from your own normal and reviewed each week, so it's always within reach but never too easy.</p></div>
+  <div class="card"><div class="num">3</div><h3>Hit it and get rewarded</h3><p>Every day you hit 100% counts. Plus members earn cash back on those days, plus challenge rewards each month.</p></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Competition that's fair to everyone</h2><p class="sub">Leaderboards that compare how hard you're trying, not who has the longest legs.</p>
+ <div class="feat">
+  <div class="card"><div class="ic">⚔️</div><h3>Duels</h3><p>Take on a friend for 7 days. "Most improved" compares you each to your own normal.</p></div>
+  <div class="card"><div class="ic">🗺️</div><h3>The Outdo Map</h3><p>Every path split into 1 km or 1 mile segments. See where you rank on your local routes.</p></div>
+  <div class="card"><div class="ic">👑</div><h3>Local Legends</h3><p>Do a segment most often in a month and you get to name it. Walkers win just as often as runners.</p></div>
+  <div class="card"><div class="ic">🏆</div><h3>Championships</h3><p>Quarterly prizes of £60, £30 and £15 in every category for Plus members.</p></div>
+ </div>
+</div></section>
+
+<section id="plans"><div class="wrap">
+ <h2>Free to start</h2><p class="sub">Upgrade when you want the rewards and every leaderboard.</p>
+ <div class="plans">
+  <div class="card plan"><span class="tag">Free</span><div class="price">£0</div>
+   <ul><li>Personal daily target</li><li>Most Steps and Target Achievement leaderboards</li><li>1 duel at a time</li><li>Challenges with badges</li><li>Your weekly share card</li></ul></div>
+  <div class="card plan best"><span class="tag">Most popular</span><div class="price">£99.99<small> /year</small></div>
+   <span class="save">Save £19.89 a year</span><p class="small" style="margin-top:8px">Or £9.99 a month. Works out at £8.33 a month paid yearly.</p>
+   <ul><li>Everything in Free</li><li>Cash back on every day you hit your target</li><li>Two £1 challenges a month</li><li>Quarterly championships</li><li>All leaderboards and up to 5 duels</li></ul></div>
+  <div class="card plan"><span class="tag">Family · coming soon</span><div class="price">£19.99<small> /month</small></div>
+   <p class="small" style="margin-top:10px">For 4 people, £5.00 each. Add more for £4.99 each, up to 8.</p>
+   <ul><li>Plus for every member</li><li>A shared family reward pot</li><li>Family leaderboard and duels</li></ul></div>
+ </div>
+ <p class="note">Rewards are capped at £5 a month per member (£7.50 shared for a family of 4). Cash rewards launch once the payout service is approved. Subscriptions are bought in the app through Google Play or the App Store.</p>
+</div></section>
+
+<section id="employers"><div class="wrap emp">
+ <div>
+  <span class="eyebrow">For employers and sponsors</span>
+  <h2 style="margin-top:16px">A wellbeing benefit your team will actually use</h2>
+  <p class="sub" style="margin-bottom:20px">Fund Outdo Plus for your staff, or sponsor a challenge in your area. You see the results on your own dashboard.</p>
+  <div class="stat"><b>Totals only</b><span class="muted">You see group results, never anyone's individual activity or health data. Groups under 10 people are never shown.</span></div>
+  <div class="stat"><b>Real steps</b><span class="muted">Every step comes from a connected device, so results can be trusted.</span></div>
+  <div class="stat"><b>Your brand</b><span class="muted">Named challenges and leaderboards for your team or your town.</span></div>
+  <div class="ctas" style="margin-top:22px"><a class="btn" href="#join" onclick="setKind('employer')">Talk to us</a><a class="btn ghost" href="dashboard.html">Partner sign-in</a></div>
+ </div>
+ <div class="card">
+  <p class="small muted" style="margin:0 0 8px">Example partner dashboard</p>
+  <h3 style="margin:0 0 14px">January Steps challenge</h3>
+  <div class="two"><div class="mini" style="background:#10251C"><small>Staff taking part</small><b>126</b></div><div class="mini" style="background:#10251C"><small>Completed</small><b class="lime">54</b></div>
+  <div class="mini" style="background:#10251C"><small>Completion rate</small><b>43%</b></div><div class="mini" style="background:#10251C"><small>Rewards paid</small><b>£108</b></div></div>
+  <p class="small muted" style="margin:14px 0 0">Illustration only. Figures are examples.</p>
+ </div>
+</div></section>
+
+<section id="join"><div class="wrap join">
+ <div><h2>Be first in</h2><p class="sub">Outdo is in private testing now. Join the waitlist and we'll email you the day it opens to everyone in the UK.</p>
+ <p class="muted small">We'll only use your details to tell you about the launch and reply to you, unless you choose otherwise. See our <a href="privacy.html">privacy policy</a>.</p></div>
+ <form class="card" id="wl" novalidate>
+  <div class="seg" role="tablist"><button type="button" class="on" data-k="member">I want to use Outdo</button><button type="button" data-k="employer">I'm an employer or sponsor</button></div>
+  <div class="two"><div><label for="fn">First name</label><input id="fn" maxlength="40" autocomplete="given-name"></div>
+  <div><label for="em">Email</label><input id="em" type="email" maxlength="254" autocomplete="email" required></div></div>
+  <div id="memberF"><label for="tw">Town (optional)</label><input id="tw" maxlength="60" placeholder="e.g. Maidstone"></div>
+  <div id="empF" hidden><div class="two"><div><label for="co">Company</label><input id="co" maxlength="120" autocomplete="organization"></div>
+   <div><label for="ts">Team size</label><input id="ts" type="number" min="1" inputmode="numeric"></div></div></div>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label class="check"><input type="checkbox" id="mk"> Also send me occasional Outdo news and offers.</label>
+  <button class="btn" style="width:100%;margin-top:18px" id="go">Join the waitlist</button>
+  <div class="msg" id="msg" role="status"></div>
+ </form>
+</div></section>
+
+<section><div class="wrap faq">
+ <h2>Questions</h2>
+ <details><summary>When can I download it?</summary><p>Outdo is in private testing on Google Play now. The iPhone version follows. Join the waitlist and we'll tell you when it opens.</p></details>
+ <details><summary>Which devices work?</summary><p>Any Android phone with Health Connect, plus Garmin and Fitbit through Health Connect, and WHOOP directly. Apple Health comes with the iPhone app.</p></details>
+ <details><summary>How do the rewards work?</summary><p>Each day you hit 100% of your target earns that day's share of your weekly cashback. Two monthly challenges add £1 each. Rewards are capped at £5 a month and cash payouts start once our payout service is approved.</p></details>
+ <details><summary>Can employers see my data?</summary><p>No. Employers and sponsors only ever see totals for groups of 10 or more people. Never your steps, routes or health data.</p></details>
+</div></section>
+<footer><div class="wrap"><div class="links"><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="delete-account.html">Delete account</a><a href="dashboard.html">Partner sign-in</a></div>
+<p>Outdo Fitness, Maidstone, Kent, UK. Contact <a href="mailto:jaredglassreceptek@gmail.com">jaredglassreceptek@gmail.com</a>. Outdo is for adults aged 18 and over.</p></div></footer>
+<script>
+const SB='https://ydwwwpbbpuquylmpewok.supabase.co',KEY='sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4';let kind='member';
+const $=id=>document.getElementById(id);
+function setKind(k){kind=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('memberF').hidden=k!=='member';$('empF').hidden=k==='member';$('go').textContent=k==='member'?'Join the waitlist':'Get in touch';}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+$('wl').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.className='msg';
+ const email=$('em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.className='msg err';m.textContent='Please enter a valid email address.';return;}
+ if($('hp').value){m.className='msg ok';m.textContent="You're on the list.";return;}
+ const row={email,first_name:$('fn').value.trim()||null,kind,marketing_ok:$('mk').checked,source:'website'};
+ if(kind==='member')row.town=$('tw').value.trim()||null;else{row.company=$('co').value.trim()||null;const n=parseInt($('ts').value,10);row.team_size=n>0?n:null;}
+ $('go').disabled=true;
+ try{const r=await fetch(SB+'/rest/v1/waitlist',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+  if(r.ok){m.className='msg ok';m.textContent=kind==='member'?"You're on the list. We'll email you when Outdo opens.":"Thanks. We'll be in touch within 2 working days.";$('wl').reset();}
+  else if(r.status===409){m.className='msg ok';m.textContent="You're already on the list. We'll be in touch.";}
+  else{m.className='msg err';m.textContent='Something went wrong. Please try again, or email jaredglassreceptek@gmail.com.';}
+ }catch(_){m.className='msg err';m.textContent='No connection. Please try again.';}
+ $('go').disabled=false;};
+</script></body></html>

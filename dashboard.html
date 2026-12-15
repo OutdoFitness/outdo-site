@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner dashboard | Outdo</title><meta name="description" content="Sign in to see your Outdo campaign results.">
+<meta property="og:title" content="Partner dashboard | Outdo"><meta property="og:description" content="Sign in to see your Outdo campaign results."><meta property="og:image" content="img/icon.png">
+<link rel="icon" href="favicon.png"><style>*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#10251C;color:#F4F1EA;font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#C5F58C}.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.6px}
+.logo img{width:34px;height:34px;border-radius:9px}.logo i{color:#C5F58C;font-style:normal}
+.top nav a{color:#F4F1EA;text-decoration:none;margin-left:22px;font-weight:600;font-size:15px;opacity:.85}.top nav a:hover{opacity:1}
+.btn{display:inline-block;background:#C5F58C;color:#10251C;font-weight:800;border:0;border-radius:999px;padding:14px 26px;font-size:16px;text-decoration:none;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.05)}.btn.ghost{background:transparent;color:#F4F1EA;box-shadow:inset 0 0 0 2px #3C5A48}
+.btn[disabled]{opacity:.6;cursor:default}
+.card{background:#1B3527;border-radius:22px;padding:26px}
+.muted{color:#A9BDB0}.lime{color:#C5F58C}.small{font-size:14px}
+input,select{width:100%;background:#10251C;color:#F4F1EA;border:2px solid #3C5A48;border-radius:14px;padding:13px 15px;font:inherit;font-size:16px}
+input:focus,select:focus{outline:none;border-color:#C5F58C}label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px;color:#CFDCD3}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#CFDCD3;margin-top:14px;font-weight:400}.check input{width:auto;margin-top:4px}
+.msg{margin-top:14px;font-weight:600;min-height:1.6em}.msg.ok{color:#C5F58C}.msg.err{color:#FFB4A2}
+.hp{position:absolute;left:-9999px}
+footer{border-top:1px solid #243E30;margin-top:80px;padding:30px 0 50px;font-size:14px;color:#A9BDB0}footer .links a{margin-right:18px}
+@media (max-width:760px){.top nav a.hide-m{display:none}}
+main{max-width:1000px;margin:0 auto;padding:20px 22px 0}h1{font-size:38px;letter-spacing:-1px;margin:10px 0 6px;font-weight:900}
+.signin{max-width:440px;margin:30px auto}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.kpi{background:#1B3527;border-radius:18px;padding:16px}.kpi small{display:block;color:#A9BDB0;font-size:13px}.kpi b{font-size:30px;font-weight:900;letter-spacing:-.5px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #243E30;font-size:15px}
+th{color:#A9BDB0;font-weight:600;font-size:13px}td.n{text-align:right;font-variant-numeric:tabular-nums}th.n{text-align:right}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:#243E30;color:#C5F58C;text-transform:capitalize}
+.bar{height:8px;background:#243E30;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#C5F58C}
+.example{background:#F4F1EA;color:#10251C;border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;margin:14px 0}
+.linkbtn{background:none;border:0;color:#C5F58C;font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hide-s{display:none}}</style></head><body>
+<div class="wrap"><div class="top"><a class="logo" href="index.html"><img src="img/icon.png" alt=""><span>outdo<i>.</i></span></a>
+<nav><a class="hide-m" href="index.html#how">How it works</a><a class="hide-m" href="index.html#plans">Plans</a><a class="hide-m" href="index.html#employers">Employers</a><a href="dashboard.html">Partner sign-in</a></nav></div></div>
+<main>
+<div id="v-signin" class="signin">
+ <h1>Partner sign-in</h1><p class="muted">For employers and sponsors running Outdo campaigns. You'll only ever see totals across groups of people.</p>
+ <form class="card" id="si">
+  <label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
+  <button class="btn" id="sib" style="width:100%;margin-top:18px">Sign in</button><div class="msg" id="sim" role="status"></div>
+ </form>
+ <p class="small muted" style="text-align:center">Not a partner yet? <a href="index.html#employers">Find out more</a> or <button class="linkbtn" id="ex1">see an example dashboard</button>.</p>
+</div>
+
+<div id="v-dash" hidden>
+ <div class="row"><div><p class="muted small" style="margin:0" id="who"></p><h1 id="org">Dashboard</h1></div>
+ <div><button class="btn ghost" id="out">Sign out</button></div></div>
+ <div id="exNote" class="example" hidden>Example dashboard. These figures are made up to show what you'd see.</div>
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><div class="row"><h3 style="margin:0">Campaigns</h3><span class="small muted">Groups under 10 people are hidden to protect privacy</span></div>
+ <table><thead><tr><th>Campaign</th><th class="hide-s">Dates</th><th>Status</th><th class="n">Taking part</th><th class="n">Completed</th><th class="n hide-s">Rewards paid</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <p class="small muted" style="margin-top:18px">Want a new campaign or more staff on Plus? Email <a href="mailto:jaredglassreceptek@gmail.com">jaredglassreceptek@gmail.com</a>.</p>
+</div>
+
+<div id="v-none" class="signin" hidden>
+ <h1>Nearly there</h1><p class="muted">You're signed in as <b id="who2"></b>, but this account isn't linked to an organisation yet. Ask us to link it and we'll reply within 2 working days.</p>
+ <form class="card" id="rq"><label for="rc">Company</label><input id="rc" maxlength="120" required>
+ <label for="rs">Team size</label><input id="rs" type="number" min="1">
+ <button class="btn" id="rqb" style="width:100%;margin-top:18px">Request access</button><div class="msg" id="rqm" role="status"></div></form>
+ <p class="small muted" style="text-align:center"><button class="linkbtn" id="ex2">See an example dashboard</button> · <button class="linkbtn" id="out2">Sign out</button></p>
+</div>
+</main>
+<footer><div class="wrap"><div class="links"><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="delete-account.html">Delete account</a><a href="dashboard.html">Partner sign-in</a></div>
+<p>Outdo Fitness, Maidstone, Kent, UK. Contact <a href="mailto:jaredglassreceptek@gmail.com">jaredglassreceptek@gmail.com</a>. Outdo is for adults aged 18 and over.</p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
+const gbp=p=>'£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});
+const fmt=n=>n==null?'<span class="muted">Hidden</span>':n.toLocaleString('en-GB');
+const d=s=>s?new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+function show(v){['signin','dash','none'].forEach(x=>$('v-'+x).hidden=x!==v);}
+const EXAMPLE=[{name:'Acme Logistics (example)',is_employer:true,campaigns:[
+ {name:'January Steps',type:'challenge',status:'live',starts_on:'2027-01-04',ends_on:'2027-01-31',budget_pence:100000,participants:126,completions:54,rewards_paid_pence:10800},
+ {name:'Plus for staff',type:'funded_plus',status:'live',starts_on:'2027-01-01',ends_on:'2027-12-31',budget_pence:600000,participants:48,completions:31,rewards_paid_pence:0},
+ {name:'Kent Walk to Work Week',type:'leaderboard',status:'completed',starts_on:'2026-11-10',ends_on:'2026-11-16',budget_pence:20000,participants:212,completions:150,rewards_paid_pence:15000},
+ {name:'Small team pilot',type:'challenge',status:'completed',starts_on:'2026-10-01',ends_on:'2026-10-14',budget_pence:5000,participants:null,completions:null,rewards_paid_pence:null,suppressed:true}]}];
+function render(orgs,example,email){
+ const o=orgs[0];$('org').textContent=o.name;$('who').textContent=example?'Example':(o.is_employer?'Employer':'Sponsor')+' · '+email;$('exNote').hidden=!example;$('out').textContent=example?'Back':'Sign out';
+ const cs=o.campaigns||[];const live=cs.filter(c=>c.status==='live').length;
+ const part=cs.reduce((a,c)=>a+(c.participants||0),0),done=cs.reduce((a,c)=>a+(c.completions||0),0),paid=cs.reduce((a,c)=>a+(c.rewards_paid_pence||0),0);
+ $('kpis').innerHTML=[['Live campaigns',live],['People taking part',part.toLocaleString('en-GB')],['Completion rate',part?Math.round(done/part*100)+'%':'–'],['Rewards paid',gbp(paid)]]
+  .map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+ $('rows').innerHTML=cs.length?cs.map(c=>{const pct=c.participants?Math.round(c.completions/c.participants*100):0;
+  return `<tr><td><b></b><div class="small muted"></div>${c.participants?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</td><td class="hide-s small">${d(c.starts_on)}${c.ends_on?' to '+d(c.ends_on):''}</td>
+  <td><span class="pill">${c.status}</span></td><td class="n">${fmt(c.participants)}</td><td class="n">${fmt(c.completions)}</td><td class="n hide-s">${c.rewards_paid_pence==null?fmt(null):gbp(c.rewards_paid_pence)}</td></tr>`}).join('')
+  :'<tr><td colspan="6" class="muted">No campaigns yet. Email us to set one up.</td></tr>';
+ [...$('rows').querySelectorAll('tr')].forEach((tr,i)=>{const c=cs[i];if(!c)return;tr.querySelector('b').textContent=c.name;tr.querySelector('.small').textContent=c.type.replace('_',' ')+' · budget '+gbp(c.budget_pence);});
+ show('dash');}
+async function load(){const {data:{session}}=await sb.auth.getSession();if(!session){show('signin');return;}
+ const email=session.user.email;const {data,error}=await sb.rpc('partner_dashboard');
+ if(error||!data||!data.length){$('who2').textContent=email;show('none');return;}render(data,false,email);}
+$('si').onsubmit=async e=>{e.preventDefault();$('sib').disabled=true;$('sim').className='msg';$('sim').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('e').value.trim(),password:$('p').value});$('sib').disabled=false;
+ if(error){$('sim').className='msg err';$('sim').textContent=/confirm/i.test(error.message)?'Please confirm your email first, then sign in.':'Email or password not recognised.';return;}load();};
+$('rq').onsubmit=async e=>{e.preventDefault();const {data:{session}}=await sb.auth.getSession();const n=parseInt($('rs').value,10);
+ const {error}=await sb.from('waitlist').insert({email:session.user.email,kind:'employer',company:$('rc').value.trim(),team_size:n>0?n:null,source:'dashboard'});
+ $('rqm').className='msg '+(error&&error.code!=='23505'?'err':'ok');$('rqm').textContent=error&&error.code!=='23505'?'Something went wrong. Please email us.':"Thanks. We'll link your account and email you.";};
+const ex=()=>render(EXAMPLE,true);$('ex1').onclick=ex;$('ex2').onclick=ex;
+const so=async()=>{await sb.auth.signOut();show('signin');};$('out').onclick=async()=>{if(!$('exNote').hidden){load();return;}so();};$('out2').onclick=so;
+load();
+</script></body></html>
