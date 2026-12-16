@@ -1,0 +1,27 @@
+# Search engines and AI assistants are welcome to read Outdo's public pages.
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /dashboard.html
+Disallow: /reset.html
+Disallow: /confirmed.html
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://joinoutdo.com/sitemap.xml
