@@ -4,8 +4,26 @@ main{max-width:760px;margin:0 auto;padding:32px 20px 64px}a{color:#C5F58C}
 header{display:flex;align-items:center;gap:10px;margin-bottom:28px}header a{text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.5px}
 header span{color:#C5F58C}h1{font-size:34px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:28px 0 6px;color:#C5F58C}
 .muted{color:#A9BDB0}.card{background:#243E30;border-radius:16px;padding:18px 20px;margin:16px 0}nav a{margin-right:18px}
-footer{margin-top:48px;font-size:14px;color:#A9BDB0}ul{padding-left:20px}</style></head>
+footer{margin-top:48px;font-size:14px;color:#A9BDB0}ul{padding-left:20px}</style><script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+try{if(localStorage.getItem('oa_consent')==='granted')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}
+gtag('js',new Date());gtag('config','G-CQS32BLFWT');
+window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-CQS32BLFWT"></script></head>
 <body><main><header><a href="index.html">outdo<span>.</span></a></header><h1>Support</h1><p>Need help with Outdo? Email <a href="mailto:support@joinoutdo.com?subject=Outdo%20support">support@joinoutdo.com</a> and we will reply within 2 working days.</p>
 <h2>Steps not updating?</h2><p>Open Health Connect, check Outdo has permission to read steps, then open Outdo and go to Devices.</p>
 <footer><nav><a href="index.html">Home</a><a href="dashboard.html">Partner sign-in</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="rules.html">Rewards and prize rules</a><a href="delete-account.html">Delete account</a><a href="support.html">Support</a></nav>
-<p>Outdo Fitness, Lincolnshire, UK. Designed and developed in Lincolnshire. Contact: <a href="mailto:support@joinoutdo.com">support@joinoutdo.com</a></p></footer></main></body></html>
+<p>Outdo Fitness, Lincolnshire, UK. Designed and developed in Lincolnshire. Contact: <a href="mailto:support@joinoutdo.com">support@joinoutdo.com</a><a href="#" onclick="outdoCookies();return false">Cookie settings</a></p></footer></main><div id="oa-cookies" role="dialog" aria-label="Cookie choice" hidden style="position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:560px;margin:0 auto;background:#10251C;color:#F3F7EF;border-radius:16px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.25);font:15px/1.5 Arial,Helvetica,sans-serif">
+<p style="margin:0 0 12px">We use analytics cookies to see how people find and use our website, so we can improve it. They're only set if you accept. <a href="privacy.html#cookies" style="color:#C5F58C">Read more</a></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button id="oa-yes" style="background:#C5F58C;color:#10251C;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer">Accept</button><button id="oa-no" style="background:transparent;color:#F3F7EF;border:1px solid #F3F7EF;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer">Reject</button></div></div>
+<script>(function(){
+var b=document.getElementById('oa-cookies'),k='oa_consent';
+function choose(v){try{localStorage.setItem(k,v);}catch(e){}gtag('consent','update',{analytics_storage:v});b.hidden=true;}
+window.outdoCookies=function(){b.hidden=false;};
+try{if(!localStorage.getItem(k))b.hidden=false;}catch(e){b.hidden=false;}
+document.getElementById('oa-yes').onclick=function(){choose('granted');};
+document.getElementById('oa-no').onclick=function(){choose('denied');};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="play.google.com"],a[href*="apps.apple.com"]');if(a)oaEv('get_app_click',{link_url:a.href});});
+var f=document.getElementById('faq');if(f&&'IntersectionObserver' in window){var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){oaEv('view_faq');o.disconnect();}});o.observe(f);}
+})();</script></body></html>
