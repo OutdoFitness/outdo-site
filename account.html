@@ -20,8 +20,9 @@ header{background:rgba(233,238,228,.94);border-bottom:1px solid rgba(16,37,28,.0
 .card{background:#fff;border-radius:24px;padding:22px}
 .dark{background:var(--ink);color:#F1F5EC}
 label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-input{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper)}
-input:focus{outline:none;border-color:var(--path)}
+input,select{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper);color:inherit}
+input:focus,select:focus{outline:none;border-color:var(--path)}
+.tick{display:flex;gap:10px;align-items:flex-start;font-weight:600}.tick input{width:auto;margin-top:5px;flex:none}
 .msg{margin-top:12px;font-weight:700;min-height:1.5em}.ok{color:var(--path)}.err{color:#A33B20}
 .narrow{max-width:440px;margin:48px auto}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:24px 0 60px}
@@ -48,8 +49,23 @@ input:focus{outline:none;border-color:var(--path)}
 <header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="230" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a><span id="who" class="muted"></span></div></header>
 <main class="wrap">
 <div id="v-in" class="narrow" hidden>
- <h1>Sign in</h1>
- <p class="muted">Use the email and password you set up in the Outdo app.</p>
+ <h1 id="t-in">Sign in</h1>
+ <p class="muted" id="s-in">Use your Outdo email and password, from the app or this website.</p>
+ <p style="margin:0 0 14px"><button type="button" class="linkbtn" id="to-up">New to Outdo? Create an account</button><button type="button" class="linkbtn" id="to-in" hidden>Already have an account? Sign in</button></p>
+
+ <form class="card" id="f-up" hidden>
+  <label for="un">First name</label><input id="un" autocomplete="given-name" maxlength="40" required>
+  <label for="ue">Email</label><input id="ue" type="email" autocomplete="email" required>
+  <label for="up">Password</label><input id="up" type="password" minlength="8" autocomplete="new-password" required>
+  <label for="ud">Date of birth</label><input id="ud" type="date" required>
+  <label for="uc">Country</label><select id="uc"></select>
+  <div id="ucounty"><label for="ur">County</label><input id="ur" list="counties" autocomplete="off" placeholder="Start typing, e.g. Kent"><datalist id="counties"></datalist></div>
+  <div id="uregion" hidden><label for="ux">State, province or region</label><input id="ux" maxlength="60"></div>
+  <p class="muted" style="font-size:14px;margin:10px 0 0">Your county puts you on its team for county championships. Only your county shows, never your town.</p>
+  <label class="tick"><input type="checkbox" id="uok" required><span>I’m 18 or over and agree to the <a href="privacy.html">privacy policy</a>.</span></label>
+  <button class="btn" style="width:100%;margin-top:16px" id="b-up">Create my account</button>
+  <div class="msg" id="m-up" role="status"></div>
+ </form>
  <form class="card" id="f-in">
   <label for="e">Email</label><input id="e" type="email" autocomplete="username" required>
   <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required>
@@ -64,7 +80,7 @@ input:focus{outline:none;border-color:var(--path)}
   <button class="btn" style="width:100%;margin-top:16px" id="b-forgot">Email me a reset link</button>
   <div class="msg" id="m-forgot" role="status"></div>
  </form>
- <p class="muted" style="font-size:15px">New to Outdo? <a href="index.html#join">Join the waitlist</a>. Running a campaign? <a href="dashboard.html">Partner sign-in</a>.</p>
+ <p class="muted" style="font-size:15px">Running a campaign? <a href="dashboard.html">Partner sign-in</a>.</p>
 </div>
 
 <div id="v-dash" hidden>
@@ -106,6 +122,35 @@ input:focus{outline:none;border-color:var(--path)}
 <script>const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
 const say=(id,t,ok)=>{const m=$(id);m.className='msg '+(ok?'ok':'err');m.textContent=t;};
 
+
+const REG={"uk":{"England":["Bedfordshire","Berkshire","Bristol","Buckinghamshire","Cambridgeshire","Cheshire","City of London","Cornwall","Cumbria","Derbyshire","Devon","Dorset","Durham","East Riding of Yorkshire","East Sussex","Essex","Gloucestershire","Greater London","Greater Manchester","Hampshire","Herefordshire","Hertfordshire","Isle of Wight","Kent","Lancashire","Leicestershire","Lincolnshire","Merseyside","Norfolk","North Yorkshire","Northamptonshire","Northumberland","Nottinghamshire","Oxfordshire","Rutland","Shropshire","Somerset","South Yorkshire","Staffordshire","Suffolk","Surrey","Tyne and Wear","Warwickshire","West Midlands","West Sussex","West Yorkshire","Wiltshire","Worcestershire"],"Scotland":["Aberdeen City","Aberdeenshire","Angus","Argyll and Bute","Clackmannanshire","Dumfries and Galloway","Dundee City","East Ayrshire","East Dunbartonshire","East Lothian","East Renfrewshire","Edinburgh","Falkirk","Fife","Glasgow","Highland","Inverclyde","Midlothian","Moray","Na h-Eileanan Siar","North Ayrshire","North Lanarkshire","Orkney Islands","Perth and Kinross","Renfrewshire","Scottish Borders","Shetland Islands","South Ayrshire","South Lanarkshire","Stirling","West Dunbartonshire","West Lothian"],"Wales":["Clwyd","Dyfed","Gwent","Gwynedd","Mid Glamorgan","Powys","South Glamorgan","West Glamorgan"],"Northern Ireland":["Antrim","Armagh","Down","Fermanagh","Londonderry","Tyrone"]},"countries":[{"code":"GB","name":"United Kingdom"},{"code":"AU","name":"Australia"},{"code":"AT","name":"Austria"},{"code":"BE","name":"Belgium"},{"code":"BR","name":"Brazil"},{"code":"CA","name":"Canada"},{"code":"CN","name":"China"},{"code":"HR","name":"Croatia"},{"code":"CY","name":"Cyprus"},{"code":"CZ","name":"Czechia"},{"code":"DK","name":"Denmark"},{"code":"EG","name":"Egypt"},{"code":"FI","name":"Finland"},{"code":"FR","name":"France"},{"code":"DE","name":"Germany"},{"code":"GR","name":"Greece"},{"code":"HK","name":"Hong Kong"},{"code":"HU","name":"Hungary"},{"code":"IS","name":"Iceland"},{"code":"IN","name":"India"},{"code":"ID","name":"Indonesia"},{"code":"IE","name":"Ireland"},{"code":"IL","name":"Israel"},{"code":"IT","name":"Italy"},{"code":"JP","name":"Japan"},{"code":"KE","name":"Kenya"},{"code":"LU","name":"Luxembourg"},{"code":"MY","name":"Malaysia"},{"code":"MT","name":"Malta"},{"code":"MX","name":"Mexico"},{"code":"NL","name":"Netherlands"},{"code":"NZ","name":"New Zealand"},{"code":"NG","name":"Nigeria"},{"code":"NO","name":"Norway"},{"code":"PK","name":"Pakistan"},{"code":"PH","name":"Philippines"},{"code":"PL","name":"Poland"},{"code":"PT","name":"Portugal"},{"code":"QA","name":"Qatar"},{"code":"RO","name":"Romania"},{"code":"SA","name":"Saudi Arabia"},{"code":"SG","name":"Singapore"},{"code":"ZA","name":"South Africa"},{"code":"KR","name":"South Korea"},{"code":"ES","name":"Spain"},{"code":"SE","name":"Sweden"},{"code":"CH","name":"Switzerland"},{"code":"TH","name":"Thailand"},{"code":"TR","name":"Turkey"},{"code":"AE","name":"United Arab Emirates"},{"code":"US","name":"United States"},{"code":"VN","name":"Vietnam"}]};
+(()=>{const c=$('uc');REG.countries.forEach(x=>{const o=document.createElement('option');o.value=x.code;o.textContent=x.name;c.appendChild(o);});
+ const dl=$('counties');Object.values(REG.uk).flat().forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o);});
+ c.onchange=()=>{const uk=c.value==='GB';$('ucounty').hidden=!uk;$('uregion').hidden=uk;};})();
+function mode(up){$('f-up').hidden=!up;$('f-in').hidden=up;$('f-forgot').hidden=true;$('to-up').hidden=up;$('to-in').hidden=!up;
+ $('t-in').textContent=up?'Create your account':'Sign in';
+ $('s-in').textContent=up?'Free to join. Use the same email and password in the Outdo app.':'Use your Outdo email and password, from the app or this website.';}
+$('to-up').onclick=()=>mode(true);$('to-in').onclick=()=>mode(false);
+if(new URLSearchParams(location.search).get('join'))mode(true);
+const ageOn=d=>{const b=new Date(d+'T12:00:00Z');if(isNaN(b))return -1;const n=new Date();let a=n.getUTCFullYear()-b.getUTCFullYear();if(n<new Date(Date.UTC(n.getUTCFullYear(),b.getUTCMonth(),b.getUTCDate())))a--;return a;};
+$('f-up').onsubmit=async e=>{e.preventDefault();
+ const name=$('un').value.trim(),email=$('ue').value.trim(),pw=$('up').value,dob=$('ud').value,country=$('uc').value;
+ if(!name)return say('m-up','Add your first name.');
+ if(pw.length<8)return say('m-up','Use at least 8 characters for your password.');
+ const age=ageOn(dob);if(age<0)return say('m-up','Add your date of birth.');
+ if(age<18)return say('m-up','Outdo is for adults at launch. Nothing has been saved.');
+ if(!$('uok').checked)return say('m-up','Tick the box to confirm you’re 18 or over.');
+ let region=null;
+ if(country==='GB'){const r=$('ur').value.trim();if(r){const all=Object.values(REG.uk).flat();const hit=all.find(x=>x.toLowerCase()===r.toLowerCase());if(!hit)return say('m-up','Pick your county from the list, or leave it blank for now.');region=hit;}}
+ else{const r=$('ux').value.replace(/\s+/g,' ').trim().slice(0,60);region=r.length>=2?r:null;}
+ let tz='Europe/London';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(_){}
+ $('b-up').disabled=true;say('m-up','',true);
+ const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:'https://outdofitness.github.io/outdo-site/confirmed.html',
+  data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:''}}});
+ $('b-up').disabled=false;
+ if(error)return say('m-up',/registered|exists/i.test(error.message)?'That email already has an account. Sign in instead.':/rate|limit/i.test(error.message)?'Too many sign-ups just now. Wait a few minutes and try again.':'Account not created. Check your details and try again.');
+ if(data.session){load();return;}
+ $('f-up').reset();say('m-up','Nearly there. We’ve emailed '+email+'. Tap the link to confirm, then sign in here or in the app.',true);};
 const fmt=n=>Math.round(n).toLocaleString('en-GB');
 const ymd=d=>d.toISOString().slice(0,10);
 function show(v){$('v-in').hidden=v!=='in';$('v-dash').hidden=v!=='dash';}
@@ -178,7 +223,7 @@ async function load(){
 async function go(fn,body){
  $('m-plan').textContent='';
  const {data,error}=await sb.functions.invoke(fn,{body});
- if(error){let m='That didn't work. Try again in a moment.';try{m=(await error.context.json()).error||m;}catch(_){}return say('m-plan',m);}
+ if(error){let m='That didn’t work. Try again in a moment.';try{m=(await error.context.json()).error||m;}catch(_){}return say('m-plan',m);}
  if(data&&data.url)location.href=data.url;
 }
 async function plan(plus){

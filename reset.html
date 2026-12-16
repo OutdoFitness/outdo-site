@@ -20,8 +20,9 @@ header{background:rgba(233,238,228,.94);border-bottom:1px solid rgba(16,37,28,.0
 .card{background:#fff;border-radius:24px;padding:22px}
 .dark{background:var(--ink);color:#F1F5EC}
 label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
-input{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper)}
-input:focus{outline:none;border-color:var(--path)}
+input,select{width:100%;border:2px solid #CBD5C4;border-radius:14px;padding:13px 14px;font:16px Overpass,sans-serif;background:var(--paper);color:inherit}
+input:focus,select:focus{outline:none;border-color:var(--path)}
+.tick{display:flex;gap:10px;align-items:flex-start;font-weight:600}.tick input{width:auto;margin-top:5px;flex:none}
 .msg{margin-top:12px;font-weight:700;min-height:1.5em}.ok{color:var(--path)}.err{color:#A33B20}
 .narrow{max-width:440px;margin:48px auto}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin:24px 0 60px}
