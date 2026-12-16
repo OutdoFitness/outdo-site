@@ -145,7 +145,7 @@ $('f-up').onsubmit=async e=>{e.preventDefault();
  else{const r=$('ux').value.replace(/\s+/g,' ').trim().slice(0,60);region=r.length>=2?r:null;}
  let tz='Europe/London';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(_){}
  $('b-up').disabled=true;say('m-up','',true);
- const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:'https://outdofitness.github.io/outdo-site/confirmed.html',
+ const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:'https://joinoutdo.com/confirmed.html',
   data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:''}}});
  $('b-up').disabled=false;
  if(error)return say('m-up',/registered|exists/i.test(error.message)?'That email already has an account. Sign in instead.':/rate|limit/i.test(error.message)?'Too many sign-ups just now. Wait a few minutes and try again.':'Account not created. Check your details and try again.');
@@ -156,7 +156,7 @@ const ymd=d=>d.toISOString().slice(0,10);
 function show(v){$('v-in').hidden=v!=='in';$('v-dash').hidden=v!=='dash';}
 $('forgot').onclick=()=>{$('f-forgot').hidden=false;$('fe').value=$('e').value;$('fe').focus();};
 $('f-forgot').onsubmit=async e=>{e.preventDefault();$('b-forgot').disabled=true;
- const {error}=await sb.auth.resetPasswordForEmail($('fe').value.trim(),{redirectTo:'https://outdofitness.github.io/outdo-site/reset.html'});
+ const {error}=await sb.auth.resetPasswordForEmail($('fe').value.trim(),{redirectTo:'https://joinoutdo.com/reset.html'});
  $('b-forgot').disabled=false;
  if(error&&/rate|limit/i.test(error.message))return say('m-forgot','Too many requests. Wait a few minutes and try again.');
  say('m-forgot','If that email has an Outdo account, a reset link is on its way. Check your inbox and spam folder.',true);};
