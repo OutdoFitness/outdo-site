@@ -288,7 +288,7 @@ footer{background:var(--ink);color:#B9C9BE;padding:40px 0 60px;font-size:15px}fo
 </div></section>
 </main>
 <footer><div class="wrap"><a href="account.html">Member sign-in</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="rules.html">Prize rules</a><a href="support.html">Support</a><a href="delete-account.html">Delete account</a><a href="dashboard.html">Partner sign-in</a>
-<p>Outdo Fitness, designed and developed in Lincolnshire, UK. Contact <a href="mailto:jaredglassreceptek@gmail.com">jaredglassreceptek@gmail.com</a>. Outdo is for adults aged 18 and over.</p></div></footer>
+<p>Outdo Fitness, designed and developed in Lincolnshire, UK. Contact <a href="mailto:support@joinoutdo.com">support@joinoutdo.com</a>. Outdo is for adults aged 18 and over.</p></div></footer>
 <script>
 // ---------- The walk: scroll drives the route, steps and money ----------
 const TARGET=9700, FULL=100/7;
@@ -369,7 +369,7 @@ $('wl').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.className='msg'
  try{const r=await fetch(SB+'/rest/v1/waitlist',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
   if(r.ok){m.className='msg ok';m.textContent=kind==='member'?"You're on the list. We'll email you when Outdo opens.":"Thanks. We'll reply within 2 working days.";$('wl').reset();}
   else if(r.status===409){m.className='msg ok';m.textContent="You're already on the list.";}
-  else{m.className='msg err';m.textContent='That didn\'t go through. Try again, or email jaredglassreceptek@gmail.com.';}
+  else{m.className='msg err';m.textContent='That didn\'t go through. Try again, or email support@joinoutdo.com.';}
  }catch(_){m.className='msg err';m.textContent='No connection. Check your internet and try again.';}
  $('go').disabled=false;};
 </script></body></html>
