@@ -230,8 +230,15 @@ async function go(fn,body){
  if(error){let m='That didn’t work. Try again in a moment.';try{m=(await error.context.json()).error||m;}catch(_){}return say('m-plan',m);}
  if(data&&data.url)location.href=data.url;
 }
+// Offers from emails (?offer=comeback|trial) and invite links (?ref=CODE) are kept until checkout.
+(()=>{const u=new URLSearchParams(location.search);const o=u.get('offer'),r=u.get('ref');
+ if(o&&/^(comeback|trial)$/.test(o))sessionStorage.setItem('oa_offer',o);
+ if(r&&/^[A-Za-z0-9]{6}$/.test(r)){localStorage.setItem('oa_ref',r.toUpperCase());if(!u.get('join'))mode(true);}})();
 async function plan(plus){
  const {data}=await sb.rpc('my_subscription');const sub=(data||[])[0];
+ const offers=plus?{}:((await sb.rpc('my_offers')).data||{});
+ const want=sessionStorage.getItem('oa_offer'), ref=localStorage.getItem('oa_ref');
+ const offer=offers.trial&&(want==='trial'||!want)?'trial':offers.comeback?'comeback':null;
  const q=new URLSearchParams(location.search).get('plus');
  let h='';
  if(plus&&sub&&sub.store==='web'){
@@ -243,15 +250,25 @@ async function plan(plus){
  }else if(plus){
   h='<h3>You’re on Plus</h3><p style="margin:8px 0 0">Thanks for testing Outdo.</p>';
  }else{
-  h=`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, two £1 challenges a month and quarterly prizes. Your app switches to Plus straight away.</p>
+  const deal=offer==='trial'?{t:'Your first month of Plus is free',d:'You walk enough to have earned it. Try Plus for a month on us, then £9.99 a month. Cancel before the month ends and you pay nothing. Cashback from your free month is added once your first payment goes through.',b:'First month free'}
+   :offer==='comeback'?{t:'Come back: first month half price',d:'Your target and league are waiting. Your first month back is £4.99, then £9.99 a month. Cancel any time.',b:'£4.99 for the first month'}
+   :ref?{t:'Invited by a friend: first month half price',d:'Your friend’s invite gets you your first month of Plus for £4.99, then £9.99 a month. Cancel any time.',b:'£4.99 for the first month'}:null;
+  h=deal?`<h3>${deal.t}</h3><p style="margin:8px 0 0">${deal.d}</p>
+   <div class="plans2"><button class="best" id="monthly"><b>${deal.b}</b>Monthly Plus, cancel any time</button><button id="annual"><b>£109.99 a year</b>Or save with yearly (no offer)</button></div>`
+  :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, two £1 challenges a month and quarterly prizes. Your app switches to Plus straight away.</p>
    <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Save £9.89: just £9.17 a month</button><button id="monthly"><b>£9.99 a month</b>Cancel any time</button></div>`;
  }
  if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?109.99:9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':'monthly')}]});}
  if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
  if(q==='cancelled'&&!plus)h='<p style="font-weight:800;margin:0 0 10px">No payment taken. You can go Plus whenever you’re ready.</p>'+h;
+ if(plus){const {data:code}=await sb.rpc('my_referral_code');
+  if(code){const link='https://joinoutdo.com/account.html?ref='+code;
+   h+=`<div style="margin-top:18px;padding-top:16px;border-top:1px solid #E3E8DF"><h3>Invite a friend to Plus</h3><p style="margin:8px 0 0">They get their first month half price. When they’ve paid, you get a month half price too (or £5 in your wallet if your Plus is through Google Play).</p>
+    <p style="margin:12px 0 0;font-weight:800;word-break:break-all">${link}</p><button class="btn" style="margin-top:10px" id="copyref">Copy invite link</button></div>`;
+   setTimeout(()=>{const b=$('copyref');if(b)b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Outdo',text:'Get paid to walk. Your first month of Plus is half price with my invite:',url:link});else{await navigator.clipboard.writeText(link);b.textContent='Copied';}}catch(_){}};},0);}}
  $('planbody').innerHTML=h;
  if($('annual'))$('annual').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:109.99,plan:'annual'});go('stripe-checkout',{plan:'annual'});};
- if($('monthly'))$('monthly').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:9.99,plan:'monthly'});go('stripe-checkout',{plan:'monthly'});};
+ if($('monthly'))$('monthly').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:9.99,plan:'monthly'});go('stripe-checkout',{plan:'monthly',offer:offer||undefined,ref:ref||undefined});};
  if($('manage'))$('manage').onclick=()=>go('stripe-portal',{});
 }
 load();
