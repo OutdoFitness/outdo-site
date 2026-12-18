@@ -170,13 +170,14 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
 <div id="launchbar" style="background:#C5F58C;color:#10251C;font-weight:700;font-size:15px;text-align:center;padding:9px 16px;line-height:1.4"><span>Outdo launches on Google Play on Sunday 10 January.</span> <span id="launchcount" style="font-variant-numeric:tabular-nums;white-space:nowrap"></span> <a href="#join" style="color:#10251C;white-space:nowrap">Join the waitlist</a></div>
 <script>(function(){var t=Date.UTC(2027,0,10,7,0,0),b=document.getElementById('launchbar'),c=document.getElementById('launchcount');function f(){var d=t-Date.now();if(d<=0){b.style.display='none';return}var D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60;c.textContent=D+' days '+H+' hrs '+M+' mins to go.'}f();setInterval(f,30000)})();</script>
 <header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="234" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a>
-<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="#compete">Compete</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#employers">Employers</a><a href="account.html">Sign in</a><a class="btn" href="account.html?join=1">Create account</a></nav></div></header>
+<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="#compete">Compete</a><a class="hide" href="#plans">Plans</a><a class="hide" href="#employers">Employers</a><a href="account.html">Sign in</a><a class="btn" data-cta="nav" href="#join">Join the waitlist</a></nav></div></header>
 <main>
 <div class="wrap hero">
  <div>
   <h1>Get paid to walk.</h1>
   <p>Outdo sets a daily step target from your own walking and pays you back for hitting it. And you only ever race people at your level.</p>
-  <div class="ctas"><a class="btn" href="account.html?join=1">Create your free account</a><a class="btn alt" href="#most">See what you could earn</a></div>
+  <div class="ctas"><a class="btn" data-cta="hero" href="#join">Claim your Founding 500 place</a><a class="btn alt" href="#most">See what you could earn</a></div>
+  <p class="pre-only" style="margin-top:14px;font-size:15px">Opens on Google Play on Sunday 10 January. Want in early? <a href="account.html?join=1">Create your free account now</a>.</p>
  </div>
  <div class="sells">
   <a class="sell coralcard" href="#most"><b>Up to £1,044 a year back</b><span>£1 a week for hitting your own target, monthly challenges and quarterly prizes in every race you top.</span></a>
@@ -307,7 +308,7 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
  $('live').hidden=false;
 }).catch(()=>{})</script>
 <section class="block" id="join" style="background:var(--paper2)"><div class="wrap split">
- <div><h2>Be first in.</h2><p class="lead">Outdo opens on Google Play on Sunday 10 January. <a href="account.html?join=1">Create your free account</a> now, or join the waitlist and we’ll email you the day the app opens, wherever you are in the world.</p><p class="muted" style="font-size:15px">We only use your details to tell you about the launch and to reply to you, unless you tick the box. See our <a href="privacy.html">privacy policy</a>.</p></div>
+ <div><h2>Be first in.</h2><p class="lead" data-live="Outdo is live on Google Play. &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.outdofitness.app&quot;&gt;Get the app&lt;/a&gt;, or join the list for the iPhone app and we’ll email you when it opens.">Outdo opens on Google Play on Sunday 10 January. <a href="account.html?join=1">Create your free account</a> now, or join the waitlist and we’ll email you the day the app opens, wherever you are in the world.</p><p class="muted" style="font-size:15px">We only use your details to tell you about the launch and to reply to you, unless you tick the box. See our <a href="privacy.html">privacy policy</a>.</p></div>
  <form class="join" id="wl" novalidate>
   <div class="tabs" role="group" aria-label="Who are you?"><button type="button" class="on" data-k="member">I want to use Outdo</button><button type="button" data-k="employer">I’m an employer or sponsor</button></div>
   <div class="two"><div><label for="fn">First name</label><input id="fn" maxlength="40" autocomplete="given-name"></div><div><label for="em">Email</label><input id="em" type="email" maxlength="254" autocomplete="email" required></div></div>
@@ -322,7 +323,7 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
 
 <section class="block"><div class="wrap">
  <h2 style="margin-bottom:24px">Questions</h2>
- <details><summary>When can I download it?</summary><p>Outdo opens on Google Play on Sunday 10 January. The iPhone app follows. Join the waitlist and we’ll email you the day it opens.</p></details>
+ <details><summary>When can I download it?</summary><p data-live="It’s live now on &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.outdofitness.app&quot;&gt;Google Play&lt;/a&gt;. The iPhone app follows. Join the waitlist and we’ll email you the day it opens.">Outdo opens on Google Play on Sunday 10 January. The iPhone app follows. Join the waitlist and we’ll email you the day it opens.</p></details>
  <details><summary>How exactly does the cashback work?</summary><p>From half your daily target, you earn that share of the day: hit 73% and you get 73% of the day. 100% or more earns the full day, about 14.3p. That’s £1 a week from steps, up to £4 a month, plus 25p to £1.75 for each of two challenges you pick, capped at £7 a month.</p></details>
  <details><summary>Can employers see my data?</summary><p>No. Employers and sponsors only see totals for groups of ten or more people, never your steps, routes or health data.</p></details>
  <details><summary>Can I type in my steps?</summary><p>No. Steps and activities only come from your phone or watch, which keeps leaderboards and rewards fair.</p></details>
@@ -428,4 +429,5 @@ document.getElementById('oa-no').onclick=function(){choose('denied');};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="play.google.com"],a[href*="apps.apple.com"]');if(a)oaEv('get_app_click',{link_url:a.href});});
 var f=document.getElementById('faq');if(f&&'IntersectionObserver' in window){var o=new IntersectionObserver(function(x){if(x[0].isIntersecting){oaEv('view_faq');o.disconnect();}});o.observe(f);}
 })();</script><script>fetch('https://ydwwwpbbpuquylmpewok.supabase.co/rest/v1/rpc/founding_places_left',{method:'POST',headers:{apikey:'sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4','Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(n=>{const e=document.getElementById('founding-left');if(typeof n==='number'&&e){e.textContent=n;if(n<=0)e.parentElement.parentElement.style.display='none'}}).catch(()=>{})</script>
+<script>(function(){if(Date.now()<Date.UTC(2027,0,10,7,0,0))return;var P="https://play.google.com/store/apps/details?id=com.outdofitness.app";document.querySelectorAll('[data-cta]').forEach(function(a){a.href=P;a.textContent=a.dataset.cta==='nav'?'Get the app':'Get it on Google Play'});document.querySelectorAll('.pre-only').forEach(function(e){e.hidden=true});document.querySelectorAll('[data-live]').forEach(function(e){e.innerHTML=e.dataset.live});})();</script>
 </body></html>
