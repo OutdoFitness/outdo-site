@@ -287,7 +287,7 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
   <div id="memberF"><label for="tw">Town (optional)</label><input id="tw" maxlength="60" placeholder="For example, Lincoln"></div>
   <div id="empF" hidden><div class="two"><div><label for="co">Company</label><input id="co" maxlength="120" autocomplete="organization"></div><div><label for="ts">Team size</label><input id="ts" type="number" min="1" inputmode="numeric"></div></div></div>
   <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <label class="check"><input type="checkbox" id="mk"> Also send me occasional Outdo news and offers.</label>
+  <label class="check"><input type="checkbox" id="mk"> Also send me Outdo tips, news and offers. We’ll email once to confirm.</label>
   <button class="btn" style="width:100%;margin-top:18px" id="go">Join the waitlist</button>
   <div class="msg" id="msg" role="status"></div>
  </form>
@@ -373,6 +373,7 @@ function calc(){
 
 // ---------- Waitlist ----------
 const SB='https://ydwwwpbbpuquylmpewok.supabase.co',KEY='sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4';let kind='member';
+if(new URLSearchParams(location.search).get('subscribed')){const b=document.createElement('div');b.setAttribute('role','status');b.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#10251C;color:#C5F58C;padding:12px 20px;border-radius:999px;font-weight:700;z-index:50';b.textContent='You’re subscribed. Thanks for confirming.';document.body.appendChild(b);setTimeout(()=>b.remove(),6000);}
 function setKind(k){kind=k;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('memberF').hidden=k!=='member';$('empF').hidden=k==='member';$('go').textContent=k==='member'?'Join the waitlist':'Get in touch';}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
 $('wl').onsubmit=async e=>{e.preventDefault();const m=$('msg');m.className='msg';

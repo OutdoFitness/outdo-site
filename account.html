@@ -63,6 +63,7 @@ input:focus,select:focus{outline:none;border-color:var(--path)}
   <div id="uregion" hidden><label for="ux">State, province or region</label><input id="ux" maxlength="60"></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">Your county puts you on its team for county championships. Only your county shows, never your town.</p>
   <label class="tick"><input type="checkbox" id="uok" required><span>I’m 18 or over and agree to the <a href="terms.html">terms</a>, <a href="rules.html">prize rules</a> and <a href="privacy.html">privacy policy</a>.</span></label>
+  <label class="tick"><input type="checkbox" id="umk"><span>Email me tips, challenges and offers from Outdo. Optional, unsubscribe any time.</span></label>
   <button class="btn" style="width:100%;margin-top:16px" id="b-up">Create my account</button>
   <div class="msg" id="m-up" role="status"></div>
  </form>
@@ -146,7 +147,7 @@ $('f-up').onsubmit=async e=>{e.preventDefault();
  let tz='Europe/London';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(_){}
  $('b-up').disabled=true;say('m-up','',true);
  const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:'https://joinoutdo.com/confirmed.html',
-  data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:''}}});
+  data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:'',marketing:$('umk').checked?'true':'false'}}});
  $('b-up').disabled=false;
  if(error)return say('m-up',/registered|exists/i.test(error.message)?'That email already has an account. Sign in instead.':/rate|limit/i.test(error.message)?'Too many sign-ups just now. Wait a few minutes and try again.':'Account not created. Check your details and try again.');
  window.oaEv&&oaEv('sign_up',{method:'email'});
