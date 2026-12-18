@@ -10,7 +10,7 @@
 - Challenges: two hard challenges a month, £1 each. Steps and challenge rewards are capped at £6 a month.
 - Championships: four races a quarter (most consistent, most improved, 5K improver, challenge champion) in six leagues from Foundation to Elite. Top 25 in each race win from a prize pot that grows with Plus membership, up to £60 for 1st.
 - Steps come from Health Connect on Android (phone and wearables); they cannot be entered by hand.
-- Prizes are for over 18s. Cash rewards start once the payout service is approved.
+- Prizes are for over 18s. Cash is paid to UK bank accounts; the minimum withdrawal is £2.
 
 ## Pages
 
@@ -19,3 +19,14 @@
 - [Terms](https://joinoutdo.com/terms.html)
 - [Privacy](https://joinoutdo.com/privacy.html)
 - [Support](https://joinoutdo.com/support.html): support@joinoutdo.com
+
+## Walking guides
+
+- [Walking guides hub](https://joinoutdo.com/walking/)
+- [How many steps a day should you walk? (and is 10,000 a myth)](https://joinoutdo.com/walking/how-many-steps-a-day.html)
+- [How many steps in a mile and a km, by height](https://joinoutdo.com/walking/how-many-steps-in-a-mile.html)
+- [Calories burned walking: per step, 20 minutes, 10,000 steps](https://joinoutdo.com/walking/calories-burned-walking.html)
+- [How long to walk a mile, 1 km, 5K or 10,000 steps](https://joinoutdo.com/walking/how-long-to-walk.html)
+- [Steps calculator: steps to miles, km, time and calories](https://joinoutdo.com/walking/steps-calculator.html)
+- [What's your walk worth? Steps, miles and cashback calculator](https://joinoutdo.com/walking/whats-your-walk-worth.html)
+- [Apps that pay you to walk: what to check first](https://joinoutdo.com/walking/apps-that-pay-you-to-walk.html)
