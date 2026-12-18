@@ -28,6 +28,7 @@ Jared can reorder or add topics at any time.
 ## Rules for every guide
 - Answer first: a 40 to 60 word "Short answer" box under the H1, then detail.
 - Real research only, with a Sources list linking to the original (journals, NHS, GOV.UK, university pages). No made-up figures.
+- Include at least one relevant nhs.uk page in Sources (walking for health, physical activity guidelines). Never imply the NHS endorses Outdo.
 - Question-style H2s, an FAQ block of 4 to 6 questions with FAQPage schema, Article and BreadcrumbList schema.
 - No weight-loss, diet or body-shape framing. Never imply more steps means better health; report what studies found.
 - Outdo facts: up to £1 a week cashback (up to £4 a month) from 50% of your own target, two £1 challenges a month, quarterly championships (top 25 win, up to £60 for 1st, tied places share), Plus £9.99 a month or £109.99 a year, withdrawals from £2. Always "up to". "Cashback is for Plus members."
