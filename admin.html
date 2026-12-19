@@ -164,6 +164,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
     <section data-s="review" hidden>
       <h1>Needs attention</h1>
+      <h2>Wise</h2><div class="card" id="wise"><span class="muted">Checking Wise…</span></div>
       <h2>Held withdrawals</h2><div id="wd"></div>
       <h2>Member reports</h2><div id="rp"></div>
       <h2>Fraud flags</h2><div id="fl"></div>
@@ -200,7 +201,7 @@ async function start(){
   if(!s){$('login').hidden=false;$('app').hidden=true;return;}
   var me=await sb.from('profiles').select('is_admin,first_name').eq('id',s.user.id).maybeSingle();
   if(!me.data||!me.data.is_admin){$('login').hidden=false;$('app').hidden=true;$('lerr').textContent='This account is not an admin.';await sb.auth.signOut();return;}
-  $('login').hidden=true;$('app').hidden=false;$('who').textContent=s.user.email;$('who2').textContent=s.user.email;show('home');
+  $('login').hidden=true;$('app').hidden=false;$('who').textContent=s.user.email;$('who2').textContent=s.user.email;show(location.hash==='#attention'?'review':'home');
 }
 $('lf').onsubmit=async function(e){e.preventDefault();$('lerr').textContent='';
   var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
@@ -368,7 +369,22 @@ async function payout(body){
   var r=await sb.functions.invoke('payout',{body:body});
   if(r.error){var m=null;try{m=(await r.error.context.json()).error;}catch(e){}throw new Error(m||'Something went wrong');}
 }
+async function wiseCard(){
+  var r=await sb.functions.invoke('payout',{body:{action:'hq-money'}});
+  if(r.error){$('wise').innerHTML='<span class="muted">Could not reach Wise right now.</span>';return;}
+  var q=r.data,w=q.wise,due=q.waitingPence||0,h='';
+  h+='<div class="row" style="justify-content:space-between"><div><small class="muted">Wise balance (GBP)</small><br><b style="font-size:26px">'+(w.balancePence==null?'–':gbp(w.balancePence))+'</b></div>'
+    +'<div><small class="muted">Waiting for you to pay in Wise</small><br><b style="font-size:26px">'+gbp(due)+'</b> <span class="muted">('+w.waiting.length+')</span></div></div>';
+  if(w.balanceNote)h+='<p class="muted">'+esc(w.balanceNote)+'</p>';
+  if(due&&w.balancePence!=null)h+=w.balancePence>=due?'<p>Enough in Wise to pay everything waiting.</p>':'<p><b>Top up '+gbp(due-w.balancePence)+'</b> in Wise to pay everything waiting.</p>';
+  if(w.waiting.length)h+=w.waiting.map(function(x){return '<div class="row" style="justify-content:space-between;border-top:1px solid #e6e6e6;padding-top:6px"><span>'+gbp(x.amount)+' · '+day(x.created)+'</span><span class="muted">Wise #'+esc(x.ref)+'</span></div>';}).join('');
+  h+='<p class="muted" style="font-size:14px">UK rules mean Wise only lets the account owner release money, so payouts are created here and you pay them in Wise with one approval for all of them (Wise app or wise.com, Payments).</p>';
+  h+='<div class="row"><a class="btn" href="https://wise.com/" target="_blank" rel="noopener">Pay in Wise</a><button class="btn sec" id="digestnow">Email me the review now</button></div>';
+  $('wise').innerHTML=h;
+  $('digestnow').onclick=async function(){try{await payout({action:'hq-digest-test'});toast('Sent to your email');}catch(e){fail(e);}};
+}
 async function review(){
+  wiseCard().catch(function(){});
   var q=await rpc('admin_review_queue');
   $('wd').innerHTML=q.withdrawals.length?q.withdrawals.map(function(w){return '<div class="card row"><div style="flex:1"><b>'+gbp(w.amount)+'</b> to '+esc(w.member)+' (account ending '+esc(w.bank||'?')+')<br><span class="muted">'+esc(w.reason||'')+' · '+day(w.at)+'</span></div><button class="btn" data-pay="'+w.id+'">Pay</button><button class="btn bad" data-ret="'+w.id+'">Return to balance</button></div>';}).join(''):'<p class="muted">Nothing held.</p>';
   $('rp').innerHTML=q.reports.length?q.reports.map(function(r){return '<div class="card row"><div style="flex:1"><b>'+esc(r.reason)+'</b> on '+esc(r.type)+'<br><span class="muted">'+esc(r.details||'')+' · '+day(r.at)+'</span></div><button class="btn" data-rep="'+r.id+'" data-a="actioned">Actioned</button><button class="btn sec" data-rep="'+r.id+'" data-a="dismissed">Dismiss</button></div>';}).join(''):'<p class="muted">No open reports.</p>';
