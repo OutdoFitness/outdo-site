@@ -58,6 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <button data-v="sales">Sales</button>
     <button data-v="finance">Finance</button>
     <button data-v="discounts">Discounts</button>
+    <button data-v="prizeduels">Prize duels</button>
     <button data-v="costs">Costs</button>
     <button data-v="ideas">Ideas</button>
     <button data-v="review">Needs attention <span class="badge" id="nb" hidden></span></button>
@@ -114,6 +115,33 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <section data-s="discounts" hidden>
       <h1>Discounts</h1><p class="muted">Members you have gifted Plus. They get everything Plus members get, including cashback, so each one shows as a cost in Finance. Gifts end by themselves on their end date. To give a new gift, open the member from Members.</p>
       <div id="gifts"></div>
+    </section>
+
+    <section data-s="prizeduels" hidden>
+      <h1>Prize duels</h1><p class="muted">A creator or brand funds a prize pot and picks the split. Members join with the code, Free or Plus, 18+. Everyone is scored on % of their own daily target (each day counts up to 150%). Winners are decided by effort only, never a draw. The creator never wins their own prize. A duel only opens to members once you mark it funded, so only do that when the money has cleared. Unpaid prize money goes back to the creator or into their next duel. Settles 2 days after the end date; prizes then go to wallets as pending for 7 days.</p>
+      <div class="card">
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <input type="text" id="pdtitle" placeholder="Title, e.g. Fore Bros v followers" style="flex:2;min-width:220px">
+          <input type="text" id="pdcreator" placeholder="Creator name, e.g. Fore Bros" style="flex:1;min-width:160px">
+          <input type="text" id="pdcode" placeholder="Code, e.g. FOREBROS" style="width:140px;text-transform:uppercase">
+        </div>
+        <div class="row" style="flex-wrap:wrap;gap:10px;margin-top:10px">
+          <label>Starts <input type="date" id="pdstart"></label>
+          <label>Ends <input type="date" id="pdend"></label>
+          <label>Pot £ <input type="number" id="pdpot" min="10" step="1" value="200" style="width:90px"></label>
+          <label>Outdo fee % <input type="number" id="pdfee" min="0" max="50" value="10" style="width:70px"></label>
+          <label>Max people <input type="number" id="pdmax" min="2" value="1000" style="width:90px"></label>
+        </div>
+        <div class="row" style="flex-wrap:wrap;gap:10px;margin-top:10px">
+          <label>Split <select id="pdmode"><option value="places">Fixed places</option><option value="beat_creator">Shared by everyone who beats the creator</option><option value="top_equal">Equal shares to the top N</option></select></label>
+          <input type="text" id="pdplaces" placeholder="Places in £, e.g. 100, 50, 25, 5, 5, 5, 5, 5" style="flex:1;min-width:240px">
+          <label>Top N <input type="number" id="pdtopn" min="1" value="20" style="width:70px"></label>
+          <input type="text" id="pdcreatoruser" placeholder="Creator's Outdo member id (needed for beat the creator)" style="flex:1;min-width:240px">
+        </div>
+        <p class="muted" id="pdsum" style="font-size:14px"></p>
+        <button class="btn" id="pdsave">Save as draft</button>
+      </div>
+      <div id="pdlist"></div>
     </section>
 
     <section data-s="costs" hidden>
@@ -184,7 +212,7 @@ document.querySelectorAll('.side button').forEach(function(b){b.onclick=function
 function show(v){
   document.querySelectorAll('.side button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});$('drawer').hidden=true;window.scrollTo(0,0);
   document.querySelectorAll('section[data-s]').forEach(function(s){s.hidden=s.dataset.s!==v;});
-  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,costs:costs,ideas:ideas,review:review,settings:settings})[v]().catch(fail);
+  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,prizeduels:prizeduels,costs:costs,ideas:ideas,review:review,settings:settings})[v]().catch(fail);
 }
 
 function pct(n,d){return d?Math.round(n*100/d)+'%':'–';}
@@ -268,6 +296,28 @@ async function discounts(){
   var s=await rpc('admin_sales');var g=s.list.filter(function(x){return x.store==='gift';});
   $('gifts').innerHTML=g.length?'<table><tr><th>Member</th><th>Since</th><th>Ends</th><th></th></tr>'+g.map(function(x){return '<tr><td><a href="#" data-open="'+x.member_id+'">'+esc(x.member||'–')+'</a></td><td>'+day(x.start)+'</td><td>'+day(x.end)+'</td><td><button class="btn bad" data-endgift="'+x.member_id+'">End gift</button></td></tr>';}).join('')+'</table>':'<p class="muted">No gifts yet. Open a member from Members and choose Gift Plus.</p>';
 }
+
+function pdSummary(){
+  var pot=Math.round(+$('pdpot').value*100)||0,fee=Math.floor(pot*(+$('pdfee').value||0)/100),mode=$('pdmode').value;
+  var pl=$('pdplaces').value.split(',').map(function(x){return Math.round(parseFloat(x)*100);}).filter(function(x){return x>0;});
+  var used=mode==='places'?pl.reduce(function(a,b){return a+b;},0):pot;
+  $('pdsum').textContent='Invoice the creator '+gbp(pot+fee)+' ('+gbp(pot)+' prize pot + '+gbp(fee)+' Outdo fee). '+(mode==='places'?(pl.length+' prize places adding up to '+gbp(used)+(used>pot?' — more than the pot!':(used<pot?' ('+gbp(pot-used)+' unallocated goes back to the creator)':''))):mode==='top_equal'?(gbp(Math.floor(pot/Math.max(1,+$('pdtopn').value)))+' each to the top '+$('pdtopn').value):'Shared equally by everyone who beats the creator.');
+  return {pot:pot,places:pl,used:used};
+}
+async function prizeduels(){
+  ['pdpot','pdfee','pdmode','pdplaces','pdtopn'].forEach(function(i){$(i).oninput=pdSummary;$(i).onchange=pdSummary;});pdSummary();
+  $('pdsave').onclick=async function(){try{var x=pdSummary();if($('pdmode').value==='places'&&x.used>x.pot)throw new Error('The prizes add up to more than the pot.');
+    var d=await rpc('admin_save_prize_duel',{p:{title:$('pdtitle').value,creator_name:$('pdcreator').value,code:$('pdcode').value,starts_on:$('pdstart').value,ends_on:$('pdend').value,
+      pot_pence:x.pot,fee_pct:+$('pdfee').value,max_entrants:+$('pdmax').value,split_mode:$('pdmode').value,places_pence:x.places,top_n:+$('pdtopn').value,creator_user:$('pdcreatoruser').value.trim()}});
+    toast('Saved as draft: code '+d.code);prizeduels();}catch(e){fail(e);}};
+  var l=await rpc('admin_prize_duels');
+  $('pdlist').innerHTML=l.length?'<table><tr><th>Prize duel</th><th>Code</th><th>Dates</th><th>Pot</th><th>Invoice</th><th>People</th><th>Status</th><th></th></tr>'+l.map(function(d){
+    return '<tr><td>'+esc(d.title)+'<br><span class="muted">'+esc(d.creator_name)+' · '+esc(d.split_mode)+'</span>'+(d.note?'<br><span class="muted">'+esc(d.note)+'</span>':'')+'</td><td>'+esc(d.code)+'</td><td>'+day(d.starts_on)+' to '+day(d.ends_on)+'</td><td>'+gbp(d.pot_pence)+'</td><td>'+gbp(d.invoice_pence)+'</td><td>'+d.entrants+'</td><td>'+esc(d.status)+'</td><td>'+
+      (d.status==='draft'?'<button class="btn" data-pdfund="'+d.id+'">Money received: open it</button> ':'')+(d.status==='draft'||d.status==='funded'?'<button class="btn bad" data-pdcancel="'+d.id+'">Cancel</button>':'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">No prize duels yet.</p>';
+}
+document.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
+  try{if(b.dataset.pdfund){if(!confirm('Has the creator\'s payment cleared? Opening it lets members join and commits the prize pot.'))return;await rpc('admin_set_prize_duel',{p_id:b.dataset.pdfund,p_status:'funded'});toast('Prize duel open');prizeduels();}
+  else if(b.dataset.pdcancel){if(!confirm('Cancel this prize duel? Nobody will be paid from it.'))return;await rpc('admin_set_prize_duel',{p_id:b.dataset.pdcancel,p_status:'cancelled'});toast('Cancelled');prizeduels();}}catch(err){fail(err);}});
 
 async function costs(){
   if(!$('cmonth').value)$('cmonth').value=new Date().toISOString().slice(0,10);
