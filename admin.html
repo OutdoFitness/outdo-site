@@ -3,10 +3,27 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:#C5F58C}button,select,input{font:inherit}
-.top{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid #243E30;position:sticky;top:0;background:#10251C;z-index:5}
+.shell{display:flex;min-height:100vh}
+.side{width:220px;flex:none;background:#0B1C15;border-right:1px solid #243E30;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
+.side .brand{padding:0 10px 14px}
+.side button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#A9BDB0;text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+.side button.on{background:#243E30;color:#F4F1EA}.side button:hover{color:#F4F1EA}
+.side .badge{background:#F0735A;color:#fff;border-radius:999px;font-size:11px;padding:0 7px;line-height:18px}
+.side .foot{margin-top:auto;padding:10px;font-size:13px;color:#A9BDB0;word-break:break-all}
+.body{flex:1;min-width:0}
+@media (max-width:760px){.shell{display:block}.side{width:auto;height:auto;position:sticky;z-index:5;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;border-right:0;border-bottom:1px solid #243E30}.side .brand{display:none}.side button{white-space:nowrap}.side .foot{display:none}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}main{padding:16px}main .grid{grid-template-columns:1fr 1fr;gap:10px}main .tile b{font-size:20px}table{display:block;overflow-x:auto}.mobout{display:block!important}}
+.mobout{display:none;margin-top:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:900px){.two{grid-template-columns:1fr}}
+.pl td:last-child,.pl th:last-child,.pl td.n,.pl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pl tr.tot td{font-weight:800;border-top:2px solid #5E7A68}.pl tr.sub td{color:#A9BDB0}
+.pos{color:#C5F58C}.neg{color:#F0735A}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px}.bars i{flex:1;background:#5E7A68;border-radius:3px 3px 0 0;min-height:2px}.bars i.hit{background:#C5F58C}
+.hint{background:#1A3326;border-left:3px solid #E9C65E;padding:8px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(560px,100%);background:#10251C;border-left:1px solid #35553F;overflow:auto;padding:20px 22px;z-index:8;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
+textarea{background:#1A3326;color:#F4F1EA;border:1px solid #35553F;border-radius:10px;padding:8px 10px;width:100%;font:inherit;min-height:70px}
+input[type=number],input[type=date]{background:#1A3326;color:#F4F1EA;border:1px solid #35553F;border-radius:10px;padding:8px 10px;width:110px}
+tr.click{cursor:pointer}tr.click:hover td{background:#1A3326}
 .brand{font-weight:900;font-size:22px;letter-spacing:-.5px}.brand span{color:#C5F58C}
-.top nav{display:flex;gap:6px;flex-wrap:wrap}.top nav button{background:none;border:0;color:#A9BDB0;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600}
-.top nav button.on{background:#243E30;color:#F4F1EA}.top .who{margin-left:auto;color:#A9BDB0;font-size:13px}
 main{max-width:1100px;margin:0 auto;padding:24px}h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
 .muted{color:#A9BDB0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tile{background:#243E30;border-radius:14px;padding:14px 16px}.tile b{display:block;font-size:26px;line-height:1.2}.tile small{color:#A9BDB0}
@@ -33,13 +50,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <p id="lerr" class="muted"></p>
 </div>
 
-<div id="app" hidden>
-  <div class="top"><div class="brand">outdo<span>.</span> HQ</div>
-    <nav><button data-v="overview" class="on">Overview</button><button data-v="review">Needs attention</button><button data-v="ideas">Ideas</button><button data-v="members">Members</button></nav>
-    <div class="who"><span id="who"></span> · <a href="#" id="out">Sign out</a></div></div>
-  <main>
-    <section data-s="overview">
-      <h1>Overview</h1><p class="muted" id="asof"></p>
+<div id="app" hidden><div class="shell">
+  <aside class="side">
+    <div class="brand">outdo<span>.</span> HQ</div>
+    <button data-v="home" class="on">Home</button>
+    <button data-v="members">Members</button>
+    <button data-v="sales">Sales</button>
+    <button data-v="finance">Finance</button>
+    <button data-v="discounts">Discounts</button>
+    <button data-v="costs">Costs</button>
+    <button data-v="ideas">Ideas</button>
+    <button data-v="review">Needs attention <span class="badge" id="nb" hidden></span></button>
+    <button data-v="settings">Settings</button>
+    <div class="foot"><span id="who"></span><br><a href="#" class="out">Sign out</a></div>
+  </aside>
+  <div class="body"><main>
+    <section data-s="home">
+      <h1>Home</h1><p class="muted" id="asof"></p>
+      <div class="grid" id="kpi"></div>
+      <h2>Members and activity</h2>
       <div class="grid" id="tiles"></div>
       <h2>Quick links</h2>
       <div class="row">
@@ -53,11 +82,50 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       </div>
     </section>
 
-    <section data-s="review" hidden>
-      <h1>Needs attention</h1>
-      <h2>Held withdrawals</h2><div id="wd"></div>
-      <h2>Member reports</h2><div id="rp"></div>
-      <h2>Fraud flags</h2><div id="fl"></div>
+    <section data-s="members" hidden>
+      <h1>Members</h1><p class="muted">Tap a member to see their walking, rewards and subscription, add a private note or gift them Plus.</p>
+      <div class="row"><input type="search" id="q" placeholder="Search name or email" style="min-width:260px"><button class="btn" id="qgo">Search</button></div>
+      <div id="mem"></div>
+    </section>
+
+    <section data-s="sales" hidden>
+      <h1>Sales</h1><p class="muted">Every live Plus subscription. Annual plans count as a twelfth per month.</p>
+      <div class="grid" id="stiles"></div>
+      <h2>By store</h2><div id="sstore"></div>
+      <h2>Renewals in the next 30 days</h2><div id="sren"></div>
+      <h2>Subscriptions</h2><div id="slist"></div>
+    </section>
+
+    <section data-s="finance" hidden>
+      <h1>Finance</h1><p class="muted" id="fmonth"></p>
+      <div class="grid" id="ftiles"></div>
+      <div class="two">
+        <div><h2>This month: profit and loss</h2><div id="fpl"></div></div>
+        <div><h2>Next month (projected)</h2><div id="fnext"></div>
+          <h2>How Plus members are pacing</h2><div id="fpace"></div></div>
+      </div>
+      <h2>Challenges by level (last 90 days)</h2>
+      <p class="muted">Use this to set next month's challenges: very high completion means a level is easy money, very low means people give up.</p>
+      <div id="ftiers"></div>
+      <h2>How this is worked out</h2>
+      <p class="muted" style="font-size:14px">Revenue is every live paid subscription at its monthly value, less store or card fees (and VAT once registered). Cashback so far comes from members' synced steps this month, whether or not it has banked yet. The projection adds each Plus member's average daily cashback over the last 14 days for the days left, up to the 28-day limit and the £4 cap. Challenges add live picks weighted by how far through they are. Duels are projected at this month's pace. Prize money is set aside at the rate in Settings. Running costs come from the Costs page.</p>
+    </section>
+
+    <section data-s="discounts" hidden>
+      <h1>Discounts</h1><p class="muted">Members you have gifted Plus. They get everything Plus members get, including cashback, so each one shows as a cost in Finance. Gifts end by themselves on their end date. To give a new gift, open the member from Members.</p>
+      <div id="gifts"></div>
+    </section>
+
+    <section data-s="costs" hidden>
+      <h1>Costs</h1><p class="muted">Running costs for the profit figure: hosting, builds, marketing and so on. Monthly costs repeat every month from the month you add them.</p>
+      <div class="card row">
+        <input type="text" id="clabel" placeholder="What for, e.g. Supabase" style="flex:1;min-width:180px">
+        <label>£ <input type="number" id="camt" min="0" step="0.01" placeholder="0.00"></label>
+        <input type="date" id="cmonth">
+        <label class="row" style="gap:6px"><input type="checkbox" id="crec"> Every month</label>
+        <button class="btn" id="cadd">Add cost</button>
+      </div>
+      <div id="clist"></div>
     </section>
 
     <section data-s="ideas" hidden>
@@ -66,13 +134,25 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <div id="ideas"></div>
     </section>
 
-    <section data-s="members" hidden>
-      <h1>Members</h1>
-      <div class="row"><input type="search" id="q" placeholder="Search name or email" style="min-width:280px"><button class="btn" id="qgo">Search</button></div>
-      <div id="mem"></div>
+    <section data-s="review" hidden>
+      <h1>Needs attention</h1>
+      <h2>Held withdrawals</h2><div id="wd"></div>
+      <h2>Member reports</h2><div id="rp"></div>
+      <h2>Fraud flags</h2><div id="fl"></div>
     </section>
-  </main>
-</div>
+
+    <section data-s="settings" hidden>
+      <h1>Settings</h1>
+      <h2>Finance assumptions</h2>
+      <div class="card" id="fin"></div>
+      <p class="muted" style="font-size:14px">Money switches such as withdrawals on or off stay in Supabase on purpose, so they can't be changed by accident here.</p>
+      <h2>All app settings (read only)</h2><div id="sset"></div>
+      <h2>Activity log</h2><div id="audit"></div>
+    </section>
+    <p class="mobout"><span class="muted" id="who2"></span> · <a href="#" class="out">Sign out</a></p>
+  </main></div>
+</div></div>
+<div class="drawer" id="drawer" hidden></div>
 <div id="msg"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -92,31 +172,147 @@ async function start(){
   if(!s){$('login').hidden=false;$('app').hidden=true;return;}
   var me=await sb.from('profiles').select('is_admin,first_name').eq('id',s.user.id).maybeSingle();
   if(!me.data||!me.data.is_admin){$('login').hidden=false;$('app').hidden=true;$('lerr').textContent='This account is not an admin.';await sb.auth.signOut();return;}
-  $('login').hidden=true;$('app').hidden=false;$('who').textContent=s.user.email;show('overview');
+  $('login').hidden=true;$('app').hidden=false;$('who').textContent=s.user.email;$('who2').textContent=s.user.email;show('home');
 }
 $('lf').onsubmit=async function(e){e.preventDefault();$('lerr').textContent='';
   var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
   $('pw').value='';if(r.error){$('lerr').textContent=r.error.message;return;}start();};
-$('out').onclick=async function(e){e.preventDefault();await sb.auth.signOut();location.reload();};
+document.querySelectorAll('.out').forEach(function(a){a.onclick=async function(e){e.preventDefault();await sb.auth.signOut();location.reload();};});
 
 // ---------- views
-document.querySelectorAll('.top nav button').forEach(function(b){b.onclick=function(){show(b.dataset.v);};});
+document.querySelectorAll('.side button').forEach(function(b){b.onclick=function(){show(b.dataset.v);};});
 function show(v){
-  document.querySelectorAll('.top nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+  document.querySelectorAll('.side button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});$('drawer').hidden=true;window.scrollTo(0,0);
   document.querySelectorAll('section[data-s]').forEach(function(s){s.hidden=s.dataset.s!==v;});
-  ({overview:overview,review:review,ideas:ideas,members:members})[v]().catch(fail);
+  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,costs:costs,ideas:ideas,review:review,settings:settings})[v]().catch(fail);
 }
 
-async function overview(){
-  var o=await rpc('admin_overview');
+function pct(n,d){return d?Math.round(n*100/d)+'%':'–';}
+function cls(p){return p<0?'neg':'pos';}
+function sum(o){return Object.keys(o).reduce(function(t,k){return t+(o[k]||0);},0);}
+function pl(f){
+  var net=f.revenue.net_pence, so=sum(f.so_far), pr=sum(f.projected), cost=f.costs_pence;
+  return {net:net,gross:f.revenue.gross_pence,fees:f.revenue.fees_vat_pence,so:so,pr:pr,cost:cost,
+    gpSo:net-so,gpPr:net-pr,profitPr:net-pr-cost};
+}
+async function home(){
+  var r=await Promise.all([rpc('admin_overview'),rpc('admin_finance')]),o=r[0],f=r[1],p=pl(f);
   $('asof').textContent='Live figures, '+new Date().toLocaleString('en-GB');
-  var t=[['Members',o.members],['Plus members',o.plus],['New this week',o.new_7d],['Active this week',o.active_7d],
+  var nb=(o.withdrawals_held||0)+(o.reports_open||0)+(o.flags_open||0);$('nb').hidden=!nb;$('nb').textContent=nb;
+  var k=[['Plus members',f.plus_members,(f.paying_members)+' paying · '+f.gifted_members+' gifted'],
+    ['Revenue this month',gbp(p.net),'after fees · '+gbp(p.gross)+' billed'],
+    ['Projected payouts',gbp(p.pr),gbp(p.so)+' earned so far'],
+    ['Projected GP',gbp(p.gpPr),'GP '+pct(p.gpPr,p.net)],
+    ['Projected profit',gbp(p.profitPr),'after '+gbp(p.cost)+' costs']];
+  $('kpi').innerHTML=k.map(function(x,i){return '<div class="tile"><small>'+esc(x[0])+'</small><b'+(i>=3?' class="'+cls(i===3?p.gpPr:p.profitPr)+'"':'')+'>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>';}).join('');
+  var t=[['Members',o.members],['New this week',o.new_7d],['Active this week',o.active_7d],
     ['Steps today',(o.steps_today||0).toLocaleString('en-GB')],['Waitlist',o.waitlist],['Founding places left',o.founding_left],
     ['Rewards pending',gbp(o.rewards_pending_pence)],['Rewards available',gbp(o.rewards_available_pence)],['Paid out this month',gbp(o.paid_month_pence)],
     ['Held withdrawals',o.withdrawals_held,o.withdrawals_held>0],['Open reports',o.reports_open,o.reports_open>0],['Fraud flags',o.flags_open,o.flags_open>0],
     ['Open ideas',o.ideas_open],['Hidden ideas',o.ideas_hidden,o.ideas_hidden>0],['Withdrawals live',o.withdrawals_live===true?'Yes':'No']];
   $('tiles').innerHTML=t.map(function(x){return '<div class="tile'+(x[2]?' warn':'')+'"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join('');
 }
+
+var STORE={google_play:'Google Play',app_store:'App Store',web:'Website',gift:'Gift'};
+async function sales(){
+  var s=await rpc('admin_sales');
+  var mrr=s.by_store.reduce(function(t,x){return t+x.mrr_pence;},0), net=s.by_store.reduce(function(t,x){return t+x.net_pence;},0);
+  var paid=s.list.filter(function(x){return x.price_pence>0;}).length;
+  $('stiles').innerHTML=[['Paying subscriptions',paid],['Monthly revenue (billed)',gbp(mrr)],['Monthly revenue (after fees)',gbp(net)],['New this month',s.new_this_month],['Cancelling',s.cancelling,s.cancelling>0]]
+    .map(function(x){return '<div class="tile'+(x[2]?' warn':'')+'"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join('');
+  $('sstore').innerHTML=s.by_store.length?'<table class="pl"><tr><th>Store</th><th class="n">Live</th><th class="n">Billed a month</th><th class="n">After fees</th></tr>'+s.by_store.map(function(x){return '<tr><td>'+esc(STORE[x.store]||x.store)+'</td><td class="n">'+x.active+'</td><td class="n">'+gbp(x.mrr_pence)+'</td><td class="n">'+gbp(x.net_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No live subscriptions yet. They appear here as soon as someone subscribes.</p>';
+  $('sren').innerHTML=s.renewals_next_30d.length?'<table class="pl"><tr><th>Date</th><th class="n">Renewing</th><th class="n">Amount</th></tr>'+s.renewals_next_30d.map(function(x){return '<tr><td>'+day(x.day)+'</td><td class="n">'+x.count+'</td><td class="n">'+gbp(x.pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No renewals due in the next 30 days.</p>';
+  $('slist').innerHTML=s.list.length?'<table><tr><th>Member</th><th>Store</th><th>Plan</th><th>Price</th><th>Renews or ends</th><th></th></tr>'+s.list.map(function(x){return '<tr class="click" data-mid="'+x.member_id+'"><td>'+esc(x.member||'–')+'</td><td>'+esc(STORE[x.store]||x.store)+'</td><td>'+esc(x.plan||'')+(x.founding?' <span class="tag">founding</span>':'')+'</td><td>'+gbp(x.price_pence)+'</td><td>'+day(x.end)+'</td><td>'+(x.cancelling?'<span class="tag t-hidden">cancelling</span>':'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing yet.</p>';
+}
+
+var TIER={very_easy:'Very easy',easy:'Easy',medium:'Medium',hard:'Hard',very_hard:'Very hard',extreme:'Extreme'};
+async function finance(){
+  var f=await rpc('admin_finance'),p=pl(f);
+  var m=new Date(f.month).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('fmonth').textContent=m+': day '+f.days_gone+' of '+f.days_in_month+'. Figures update live as members walk.';
+  $('ftiles').innerHTML=[['Plus members',f.plus_members,f.paying_members+' paying · '+f.gifted_members+' gifted'],
+    ['Revenue after fees',gbp(p.net),gbp(p.fees)+' fees and VAT'],
+    ['Paid out so far',gbp(p.so),'projected '+gbp(p.pr)],
+    ['Projected GP',gbp(p.gpPr)+' ('+pct(p.gpPr,p.net)+')','so far '+gbp(p.gpSo)+' ('+pct(p.gpSo,p.net)+')'],
+    ['Projected profit',gbp(p.profitPr),'after running costs']]
+    .map(function(x){return '<div class="tile"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>';}).join('');
+  function line(l,a,b,c){return '<tr class="'+(c||'')+'"><td>'+l+'</td><td class="n">'+a+'</td><td class="n">'+b+'</td></tr>';}
+  var s=f.so_far,j=f.projected;
+  $('fpl').innerHTML='<table class="pl"><tr><th></th><th class="n">So far</th><th class="n">Projected</th></tr>'
+    +line('Subscriptions billed',gbp(p.gross),gbp(p.gross))
+    +line('Store and card fees, VAT','−'+gbp(p.fees),'−'+gbp(p.fees),'sub')
+    +line('Revenue',gbp(p.net),gbp(p.net),'tot')
+    +line('Step cashback','−'+gbp(s.cashback_pence),'−'+gbp(j.cashback_pence))
+    +line('Challenge rewards','−'+gbp(s.challenges_pence),'−'+gbp(j.challenges_pence))
+    +line('Duel bonuses','−'+gbp(s.duel_pence),'−'+gbp(j.duel_pence))
+    +line('Prize pot set aside','−'+gbp(s.prizes_pence),'−'+gbp(j.prizes_pence))
+    +line('Gross profit','<span class="'+cls(p.gpSo)+'">'+gbp(p.gpSo)+'</span>','<span class="'+cls(p.gpPr)+'">'+gbp(p.gpPr)+'</span>','tot')
+    +line('GP %',pct(p.gpSo,p.net),pct(p.gpPr,p.net),'sub')
+    +line('Running costs','−'+gbp(p.cost),'−'+gbp(p.cost))
+    +line('Net profit','<span class="'+cls(p.gpSo-p.cost)+'">'+gbp(p.gpSo-p.cost)+'</span>','<span class="'+cls(p.profitPr)+'">'+gbp(p.profitPr)+'</span>','tot')+'</table>';
+  var nm=f.next_month,ngp=nm.net_pence-nm.rewards_pence;
+  $('fnext').innerHTML='<table class="pl">'+line('Revenue after fees (minus cancellations)','',gbp(nm.net_pence))+line('Rewards at this month\'s pace','','−'+gbp(nm.rewards_pence))
+    +line('Gross profit','','<span class="'+cls(ngp)+'">'+gbp(ngp)+'</span>','tot')+line('GP %','',pct(ngp,nm.net_pence),'sub')+'</table>'
+    +(f.unpaid_plus>0?'<div class="hint">'+f.unpaid_plus+' Plus member'+(f.unpaid_plus>1?'s are':' is')+' not paying (gifts or testers), so they cost cashback but bring no revenue.</div>':'');
+  var pc=f.pace;
+  $('fpace').innerHTML=pc.members?'<table class="pl"><tr><td>On track for the full £4 cashback</td><td class="n">'+pc.on_track_full+'</td></tr><tr><td>On track for £2 to £3.80</td><td class="n">'+pc.on_track_half_plus+'</td></tr><tr><td>Under £2</td><td class="n">'+pc.under_half+'</td></tr><tr class="tot"><td>Average projected cashback</td><td class="n">'+gbp(pc.avg_proj_pence)+'</td></tr></table>':'<p class="muted">No Plus members with a step target yet.</p>';
+  var tr=f.tiers;
+  if(!tr.length){$('ftiers').innerHTML='<p class="muted">No challenges picked yet.</p>';return;}
+  $('ftiers').innerHTML='<table class="pl"><tr><th>Level</th><th class="n">Picked</th><th class="n">Completed</th><th class="n">Failed</th><th class="n">Live</th><th class="n">Completion</th><th class="n">Paid</th></tr>'+tr.map(function(t){var done=t.completed+t.failed;return '<tr><td>'+esc(TIER[t.tier]||t.tier)+'</td><td class="n">'+t.picked+'</td><td class="n">'+t.completed+'</td><td class="n">'+t.failed+'</td><td class="n">'+t.active+'</td><td class="n">'+(done?pct(t.completed,done):'–')+'</td><td class="n">'+gbp(t.paid_pence)+'</td></tr>';}).join('')+'</table>'
+    +tr.map(function(t){var done=t.completed+t.failed;if(done<5)return '';var r=t.completed/done;
+      if(r>=0.85)return '<div class="hint">'+esc(TIER[t.tier])+': '+pct(t.completed,done)+' finish it. Could be made a bit harder next month.</div>';
+      if(r<=0.3)return '<div class="hint">'+esc(TIER[t.tier])+': only '+pct(t.completed,done)+' finish it. Could be eased next month.</div>';return '';}).join('');
+}
+
+async function discounts(){
+  var s=await rpc('admin_sales');var g=s.list.filter(function(x){return x.store==='gift';});
+  $('gifts').innerHTML=g.length?'<table><tr><th>Member</th><th>Since</th><th>Ends</th><th></th></tr>'+g.map(function(x){return '<tr><td><a href="#" data-open="'+x.member_id+'">'+esc(x.member||'–')+'</a></td><td>'+day(x.start)+'</td><td>'+day(x.end)+'</td><td><button class="btn bad" data-endgift="'+x.member_id+'">End gift</button></td></tr>';}).join('')+'</table>':'<p class="muted">No gifts yet. Open a member from Members and choose Gift Plus.</p>';
+}
+
+async function costs(){
+  if(!$('cmonth').value)$('cmonth').value=new Date().toISOString().slice(0,10);
+  var c=await rpc('admin_costs');
+  $('clist').innerHTML=c.length?'<table class="pl"><tr><th>Month</th><th>What for</th><th>Repeats</th><th class="n">Amount</th><th></th></tr>'+c.map(function(x){return '<tr><td>'+new Date(x.month).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td>'+esc(x.label)+'</td><td>'+(x.recurring?'Every month':'Once')+'</td><td class="n">'+gbp(x.pence)+'</td><td><button class="btn sec" data-delcost="'+x.id+'">Remove</button></td></tr>';}).join('')+'</table>':'<p class="muted">No costs added yet.</p>';
+}
+$('cadd').onclick=async function(){
+  try{var l=$('clabel').value.trim(),a=Math.round(parseFloat($('camt').value)*100);
+    if(l.length<2||!(a>=0))return toast('Add what it was for and an amount');
+    await rpc('admin_add_cost',{p_month:$('cmonth').value,p_label:l,p_pence:a,p_recurring:$('crec').checked});
+    $('clabel').value='';$('camt').value='';$('crec').checked=false;toast('Cost added');costs();}catch(e){fail(e);}
+};
+
+var FIN={vat_registered:['VAT registered','bool'],play_fee_pct:['Google Play fee %','num'],apple_fee_pct:['App Store fee %','num'],stripe_fee_pct:['Stripe fee %','num'],stripe_fee_fixed_pence:['Stripe fixed fee (pence)','num'],prize_accrual_pence_per_plus:['Prize pot per Plus member a month (pence)','num']};
+async function settings(){
+  var s=await rpc('admin_settings');
+  var f=(s.settings.find(function(x){return x.key==='finance';})||{}).value||{};
+  $('fin').innerHTML=Object.keys(FIN).map(function(k){var d=FIN[k];return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+d[0]+'</span>'+(d[1]==='bool'?'<input type="checkbox" data-fk="'+k+'"'+(f[k]?' checked':'')+'>':'<input type="number" step="0.1" data-fk="'+k+'" value="'+esc(f[k])+'">')+'</div>';}).join('')+'<button class="btn" id="fsave">Save assumptions</button>';
+  $('fsave').onclick=async function(){try{var v={};document.querySelectorAll('[data-fk]').forEach(function(i){v[i.dataset.fk]=i.type==='checkbox'?i.checked:parseFloat(i.value);});await rpc('admin_set_finance',{p_value:v});toast('Saved');}catch(e){fail(e);}};
+  $('sset').innerHTML='<table><tr><th>Setting</th><th>Value</th><th>What it does</th></tr>'+s.settings.filter(function(x){return x.key!=='finance';}).map(function(x){return '<tr><td>'+esc(x.key)+'</td><td>'+esc(typeof x.value==='object'?JSON.stringify(x.value):x.value)+'</td><td class="muted">'+esc(x.description||'')+'</td></tr>';}).join('')+'</table>';
+  $('audit').innerHTML=s.audit.length?'<table><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr>'+s.audit.map(function(a){return '<tr><td>'+new Date(a.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(a.who)+'</td><td>'+esc(String(a.action).replace(/_/g,' '))+'</td><td class="muted" style="font-size:13px">'+esc(a.detail?JSON.stringify(a.detail):'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing yet.</p>';
+}
+
+async function openMember(id){
+  var m=await rpc('admin_member',{p_user:id}),d=$('drawer');
+  var gift=(m.subscriptions||[]).find(function(s){return s.store==='gift'&&s.status==='active';});
+  var max=Math.max.apply(null,(m.steps_14d||[]).map(function(x){return x.steps;}).concat([m.target||0,1]));
+  d.innerHTML='<div class="row" style="justify-content:space-between"><h1 style="margin:0">'+esc(m.name||'Member')+'</h1><button class="btn sec" id="dclose">Close</button></div>'
+    +'<p class="muted">'+esc(m.email)+' · '+esc(m.plan)+(m.admin?' · admin':'')+'<br>'+esc([m.town,m.region].filter(Boolean).join(', ')||'No town')+' · joined '+day(m.joined)+'</p>'
+    +'<div class="grid"><div class="tile"><small>Daily target</small><b>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</b></div><div class="tile"><small>Average steps (30 days)</small><b>'+(m.avg_steps_30d?Number(m.avg_steps_30d).toLocaleString('en-GB'):'–')+'</b></div>'
+    +'<div class="tile"><small>Balance</small><b>'+gbp(m.rewards.balance_pence)+'</b><small>'+gbp(m.rewards.pending_pence)+' pending</small></div><div class="tile"><small>Withdrawn</small><b>'+gbp(m.rewards.withdrawn_pence)+'</b></div></div>'
+    +'<h2>Last 14 days</h2><div class="bars">'+(m.steps_14d||[]).map(function(x){return '<i title="'+day(x.day)+': '+x.steps.toLocaleString('en-GB')+'" class="'+(m.target&&x.steps>=m.target?'hit':'')+'" style="height:'+Math.max(3,Math.round(x.steps*100/max))+'%"></i>';}).join('')+'</div>'
+    +'<h2>Gift Plus</h2>'+(gift?'<div class="card row"><div style="flex:1">Gifted Plus until <b>'+day(gift.end)+'</b></div><button class="btn bad" data-endgift="'+m.id+'">End gift</button></div>':'')
+    +'<div class="card"><div class="row"><select id="gm">'+[1,2,3,6,12,24].map(function(n){return '<option value="'+n+'">'+n+' month'+(n>1?'s':'')+'</option>';}).join('')+'</select><input type="text" id="gn" placeholder="Reason, e.g. Dad" style="flex:1;min-width:140px"><button class="btn" id="ggo">'+(gift?'Replace gift':'Gift Plus')+'</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Free Plus with full cashback and challenges. It ends by itself and they go back to their own plan.</p></div>'
+    +'<h2>Private note</h2><textarea id="note" maxlength="1000" placeholder="Only admins see this">'+esc(m.note||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn sec" id="nsave">Save note</button></div>'
+    +'<h2>Subscriptions</h2>'+((m.subscriptions||[]).length?'<table><tr><th>Store</th><th>Status</th><th>Price</th><th>Ends</th></tr>'+m.subscriptions.map(function(s){return '<tr><td>'+esc(STORE[s.store]||s.store)+'</td><td>'+esc(s.status)+(s.cancelling?' (cancelling)':'')+'</td><td>'+gbp(s.price_pence)+'</td><td>'+day(s.end)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
+    +'<h2>Challenges</h2>'+((m.challenges||[]).length?'<table><tr><th>Level</th><th>Status</th><th>Progress</th><th>Paid</th></tr>'+m.challenges.map(function(c){return '<tr><td>'+esc(TIER[c.tier]||c.tier)+'</td><td>'+esc(c.status)+'</td><td>'+c.done+' of '+c.sessions+'</td><td>'+gbp(c.paid_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
+    +'<h2>Rewards history</h2>'+((m.ledger||[]).length?'<table><tr><th>Date</th><th>Type</th><th>Status</th><th>Amount</th></tr>'+m.ledger.map(function(l){return '<tr><td>'+day(l.at)+'</td><td>'+esc(l.type)+(l.reason?'<br><span class="muted">'+esc(l.reason)+'</span>':'')+'</td><td>'+esc(l.status)+'</td><td class="'+(l.pence<0?'neg':'pos')+'">'+gbp(l.pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>');
+  d.hidden=false;d.scrollTop=0;
+  $('dclose').onclick=function(){d.hidden=true;};
+  $('nsave').onclick=async function(){try{await rpc('admin_set_note',{p_user:m.id,p_note:$('note').value});toast('Note saved');}catch(e){fail(e);}};
+  $('ggo').onclick=async function(){var n=+$('gm').value;if(!confirm('Gift '+(m.name||'this member')+' Plus for '+n+' month'+(n>1?'s':'')+'? They will earn cashback like a paying member.'))return;
+    try{await rpc('admin_gift_plus',{p_user:m.id,p_months:n,p_note:$('gn').value||null});toast('Plus gifted');openMember(m.id);}catch(e){fail(e);}};
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')$('drawer').hidden=true;});
 
 async function payout(body){
   var r=await sb.functions.invoke('payout',{body:body});
@@ -129,6 +325,7 @@ async function review(){
   $('fl').innerHTML=q.flags.length?q.flags.map(function(f){return '<div class="card row"><div style="flex:1"><b>'+esc(f.member)+'</b> risk '+esc(f.score)+' · at stake '+gbp(f.exposure)+'<br><span class="muted">'+esc((f.reasons||[]).join(', '))+' · '+day(f.at)+'</span></div><button class="btn sec" data-flag="'+f.id+'" data-d="cleared">Clear</button><button class="btn bad" data-flag="'+f.id+'" data-d="upheld">Uphold</button></div>';}).join(''):'<p class="muted">No open flags.</p>';
 }
 document.addEventListener('click',async function(e){
+  var o=e.target.closest('[data-open],tr[data-mid]');if(o){e.preventDefault();openMember(o.dataset.open||o.dataset.mid).catch(fail);return;}
   var b=e.target.closest('button');if(!b)return;
   try{
     if(b.dataset.pay){if(!confirm('Pay this withdrawal? It goes to Wise for you to approve.'))return;await payout({action:'review-pay',withdrawal:b.dataset.pay});toast('Sent to Wise');review();}
@@ -136,6 +333,8 @@ document.addEventListener('click',async function(e){
     else if(b.dataset.rep){await rpc('admin_close_report',{p_report:b.dataset.rep,p_action:b.dataset.a});toast('Done');review();}
     else if(b.dataset.flag){await rpc('admin_decide_flag',{p_flag:b.dataset.flag,p_decision:b.dataset.d});toast('Done');review();}
     else if(b.dataset.hide){await rpc('admin_set_idea',{p_idea:+b.dataset.hide,p_hidden:b.dataset.h==='1'});toast('Saved');ideas();}
+    else if(b.dataset.endgift){if(!confirm('End this gift now? They go back to their own plan.'))return;await rpc('admin_end_gift',{p_user:b.dataset.endgift});toast('Gift ended');$('drawer').hidden=true;discounts();}
+    else if(b.dataset.delcost){if(!confirm('Remove this cost?'))return;await rpc('admin_delete_cost',{p_id:+b.dataset.delcost});toast('Removed');costs();}
     else if(b.dataset.del){if(!confirm('Delete this idea for good? Its votes go too.'))return;await rpc('admin_delete_idea',{p_idea:+b.dataset.del});toast('Deleted');ideas();}
   }catch(err){fail(err);}
 });
@@ -161,7 +360,7 @@ $('isort').onchange=function(){ideas().catch(fail);};$('ireload').onclick=functi
 
 async function members(){
   var list=await rpc('admin_members',{p_search:$('q').value||null});
-  $('mem').innerHTML=list.length?'<table><tr><th>Name</th><th>Email</th><th>Plan</th><th>Town</th><th>Joined</th><th>Last steps</th><th>Target</th><th>Balance</th></tr>'+list.map(function(m){return '<tr><td>'+esc(m.name||'–')+(m.admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps_day)+'</td><td>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</td><td>'+gbp(m.balance_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No members found.</p>';
+  $('mem').innerHTML=list.length?'<table><tr><th>Name</th><th>Email</th><th>Plan</th><th>Town</th><th>Joined</th><th>Last steps</th><th>Target</th><th>Balance</th></tr>'+list.map(function(m){return '<tr class="click" data-mid="'+m.id+'"><td>'+esc(m.name||'–')+(m.admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps_day)+'</td><td>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</td><td>'+gbp(m.balance_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No members found.</p>';
 }
 $('qgo').onclick=function(){members().catch(fail);};$('q').onkeydown=function(e){if(e.key==='Enter')members().catch(fail);};
 
