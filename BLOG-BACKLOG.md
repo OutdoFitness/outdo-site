@@ -38,3 +38,12 @@ Jared can reorder or add topics at any time.
 
 ## Published
 - 2026-12-18: how-many-steps-a-day, how-many-steps-in-a-mile, calories-burned-walking, how-long-to-walk, steps-calculator, whats-your-walk-worth, apps-that-pay-you-to-walk
+
+## Outdo Walking Index (data reports, planned 19 Dec 2026)
+Jared: "If our website becomes a fountain of knowledge it will be good for SEO." Our own anonymised numbers, published as pages journalists and AI answers can cite.
+- Quarterly page "The Outdo Walking Index" from April 2027 (first full quarter after the 10 Jan launch), plus a big year-end report and member email each January ("Your 2027, and how the UK walked").
+- Cuts: average steps a day by age group, by county and town, by weekday and month, by device (Fitbit v Garmin v Samsung v Pixel v phone only), weather effect, dog walkers v not, how early birds compare, how much people walk more after joining.
+- Gender: we don't ask today. Add an optional "Prefer not to say" question in About you before launch if we want this cut.
+- Device brand: needs the app to save which app wrote the steps in Health Connect (data origin, e.g. com.garmin.android.apps.connectmobile) next to each day. Not stored yet.
+- Rules: only groups of 50+ members, rounded figures, never anything that could identify someone. Privacy policy already covers anonymised statistics; check wording before the first report.
+- Each report: one headline stat for press ("Lincolnshire walks 11% more than Kent"), charts, methodology, embed code, and a shareable image.
