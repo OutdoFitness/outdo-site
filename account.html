@@ -265,7 +265,7 @@ async function plan(plus){
   if(f&&f.eligible)h=h.replace('<button id="monthly"><b>£9.99 a month</b>Cancel any time</button>','<button id="monthly"><b>£8.99 a month for life</b>Founding member price. '+f.left+' of 500 places left</button>');}
  if(plus){const {data:code}=await sb.rpc('my_referral_code');
   if(code){const link='https://joinoutdo.com/account.html?ref='+code;
-   h+=`<div style="margin-top:18px;padding-top:16px;border-top:1px solid #E3E8DF"><h3>Invite a friend to Plus</h3><p style="margin:8px 0 0">They get their first month half price. When they’ve paid, you get a month half price too (or £5 in your wallet if your Plus is through Google Play).</p>
+   h+=`<div style="margin-top:18px;padding-top:16px;border-top:1px solid #E3E8DF"><h3>Invite a friend to Plus</h3><p style="margin:8px 0 0">They get their first month half price. Once they’ve paid their 3rd month, you get £5 in your Outdo wallet.</p>
     <p style="margin:12px 0 0;font-weight:800;word-break:break-all">${link}</p><button class="btn" style="margin-top:10px" id="copyref">Copy invite link</button></div>`;
    setTimeout(()=>{const b=$('copyref');if(b)b.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Outdo',text:'Get paid to walk. Your first month of Plus is half price with my invite:',url:link});else{await navigator.clipboard.writeText(link);b.textContent='Copied';}}catch(_){}};},0);}}
  $('planbody').innerHTML=h;
