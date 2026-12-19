@@ -255,7 +255,7 @@ async function plan(plus){
    :ref?{t:'Invited by a friend: first month half price',d:'Your friend’s invite gets you your first month of Plus for £4.99, then £9.99 a month. Cancel any time.',b:'£4.99 for the first month'}:null;
   h=deal?`<h3>${deal.t}</h3><p style="margin:8px 0 0">${deal.d}</p>
    <div class="plans2"><button class="best" id="monthly"><b>${deal.b}</b>Monthly Plus, cancel any time</button><button id="annual"><b>£109.99 a year</b>Or save with yearly (no offer)</button></div>`
-  :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, up to £3.25 a month from challenges you pick, and quarterly prizes. Your app switches to Plus straight away.</p>
+  :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, up to £3.25 a month from challenges you pick, and monthly championship prizes. Your app switches to Plus straight away.</p>
    <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Save £9.89: just £9.17 a month</button><button id="monthly"><b>£9.99 a month</b>Cancel any time</button></div>`;
  }
  if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?109.99:9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':'monthly')}]});}

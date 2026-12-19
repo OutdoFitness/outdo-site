@@ -1,14 +1,14 @@
 # Outdo
 
-> Outdo is a walking app that sets each member a daily step target from their own recent walking and pays cash back for hitting it. Members race people at their own level in leagues and can win quarterly cash prizes. Made by Outdo Fitness, Lincolnshire, UK. Available worldwide to adults.
+> Outdo is a walking app that sets each member a daily step target from their own recent walking and pays cash back for hitting it. Members race people at their own level in leagues and can win monthly cash prizes. Made by Outdo Fitness, Lincolnshire, UK. Available worldwide to adults.
 
 ## Key facts
 
 - Free plan: personal daily step target, leaderboards, duels, challenges, achievements and the Outdo Map.
 - Outdo Plus: £9.99 a month or £109.99 a year. Unlocks cashback and cash prizes.
 - Cashback: up to £1 a week (up to £4 a month) for hitting your own daily target. Earning starts at 50% of target; the full day pays at 100%.
-- Challenges: two hard challenges a month, £1 each. Steps and challenge rewards are capped at £6 a month.
-- Championships: four races a quarter (most consistent, most improved, 5K improver, challenge champion) in six leagues from Foundation to Elite. Top 25 in each race win from a prize pot that grows with Plus membership, up to £60 for 1st.
+- Challenges: pick two a month, from very easy (25p) to extreme (£1.75), up to £3.25 a month. Steps, challenge and duel rewards are capped at £7.25 a month.
+- Championships: four races every month (most consistent, most improved, 5K improver, challenge champion) in six leagues from Foundation to Elite. Top 40 in each race win from a prize pot that grows with Plus membership, up to £15 for 1st. Most a member could earn in a year: up to £807 (£87 from steps and challenges, £720 from championships).
 - Steps come from Health Connect on Android (phone and wearables); they cannot be entered by hand.
 - Prizes are for over 18s. Cash is paid to UK bank accounts; the minimum withdrawal is £2.
 

@@ -31,7 +31,7 @@ Jared can reorder or add topics at any time.
 - Include at least one relevant nhs.uk page in Sources (walking for health, physical activity guidelines). Never imply the NHS endorses Outdo.
 - Question-style H2s, an FAQ block of 4 to 6 questions with FAQPage schema, Article and BreadcrumbList schema.
 - No weight-loss, diet or body-shape framing. Never imply more steps means better health; report what studies found.
-- Outdo facts: up to £1 a week cashback (up to £4 a month) from 50% of your own target, two £1 challenges a month, quarterly championships (top 25 win, up to £60 for 1st, tied places share), Plus £9.99 a month or £109.99 a year, withdrawals from £2. Always "up to". "Cashback is for Plus members."
+- Outdo facts: up to £1 a week cashback (up to £4 a month) from 50% of your own target, two challenges a month you pick (25p to £1.75 each, up to £3.25 a month; £7.25 a month cap on steps and challenges), monthly championships (top 40 in every race win every month, up to £15 for 1st, tied places share; most possible in a year up to £807), Plus £9.99 a month or £109.99 a year, withdrawals from £2. Always "up to". "Cashback is for Plus members."
 - Designed and developed in Lincolnshire. Never say made in Maidstone or Kent.
 - CTA to /account.html?join=1 ("Join free at joinoutdo.com"), never an app store link.
 - UK English, no em dashes.
