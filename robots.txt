@@ -5,6 +5,7 @@ Disallow: /account.html
 Disallow: /dashboard.html
 Disallow: /reset.html
 Disallow: /confirmed.html
+Disallow: /admin.html
 
 User-agent: GPTBot
 Allow: /

@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outdo HQ</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#C5F58C}button,select,input{font:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid #243E30;position:sticky;top:0;background:#10251C;z-index:5}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.5px}.brand span{color:#C5F58C}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}.top nav button{background:none;border:0;color:#A9BDB0;padding:6px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+.top nav button.on{background:#243E30;color:#F4F1EA}.top .who{margin-left:auto;color:#A9BDB0;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:24px}h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 10px}
+.muted{color:#A9BDB0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tile{background:#243E30;border-radius:14px;padding:14px 16px}.tile b{display:block;font-size:26px;line-height:1.2}.tile small{color:#A9BDB0}
+.tile.warn{outline:2px solid #F0735A}
+.card{background:#243E30;border-radius:14px;padding:14px 16px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:#C5F58C;color:#10251C;border:0;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.btn.sec{background:#1A3326;color:#F4F1EA}.btn.bad{background:#7A2E2E;color:#fff}.btn:disabled{opacity:.5;cursor:default}
+select,input[type=text],input[type=email],input[type=password],input[type=search]{background:#1A3326;color:#F4F1EA;border:1px solid #35553F;border-radius:10px;padding:8px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #2E4A3A;vertical-align:top}th{color:#A9BDB0;font-weight:600}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;color:#10251C;background:#A6BDB0}
+.t-planned{background:#8CCBF2}.t-building{background:#E9C65E}.t-done{background:#C5F58C}.t-hidden{background:#F0735A}
+.votes{min-width:48px;text-align:center;font-weight:800;font-size:18px}
+#login{max-width:380px;margin:12vh auto;padding:24px}#login input{width:100%;margin:6px 0 12px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#C5F58C;color:#10251C;padding:10px 18px;border-radius:999px;font-weight:700;display:none;z-index:9}
+</style></head><body>
+
+<div id="login" hidden>
+  <div class="brand">outdo<span>.</span> HQ</div>
+  <p class="muted">Sign in with your Outdo admin account.</p>
+  <form id="lf"><label>Email<input type="email" id="em" autocomplete="username" required></label>
+  <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">Sign in</button></form>
+  <p id="lerr" class="muted"></p>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><div class="brand">outdo<span>.</span> HQ</div>
+    <nav><button data-v="overview" class="on">Overview</button><button data-v="review">Needs attention</button><button data-v="ideas">Ideas</button><button data-v="members">Members</button></nav>
+    <div class="who"><span id="who"></span> · <a href="#" id="out">Sign out</a></div></div>
+  <main>
+    <section data-s="overview">
+      <h1>Overview</h1><p class="muted" id="asof"></p>
+      <div class="grid" id="tiles"></div>
+      <h2>Quick links</h2>
+      <div class="row">
+        <a class="btn sec" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a>
+        <a class="btn sec" href="https://supabase.com/dashboard/project/ydwwwpbbpuquylmpewok" target="_blank" rel="noopener">Supabase</a>
+        <a class="btn sec" href="https://wise.com" target="_blank" rel="noopener">Wise</a>
+        <a class="btn sec" href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe</a>
+        <a class="btn sec" href="https://app.brevo.com" target="_blank" rel="noopener">Brevo</a>
+        <a class="btn sec" href="https://business.facebook.com/latest/content_calendar" target="_blank" rel="noopener">Meta planner</a>
+        <a class="btn sec" href="https://github.com/OutdoFitness/outdo-app/actions" target="_blank" rel="noopener">GitHub builds</a>
+      </div>
+    </section>
+
+    <section data-s="review" hidden>
+      <h1>Needs attention</h1>
+      <h2>Held withdrawals</h2><div id="wd"></div>
+      <h2>Member reports</h2><div id="rp"></div>
+      <h2>Fraud flags</h2><div id="fl"></div>
+    </section>
+
+    <section data-s="ideas" hidden>
+      <h1>Ideas</h1><p class="muted">Members' ideas, most votes first. Hidden ideas are only visible to you. Everyone who voted is told when you mark an idea Planned, Being built or Built.</p>
+      <div class="row"><select id="isort"><option value="top">Top</option><option value="new">New</option></select><button class="btn sec" id="ireload">Refresh</button></div>
+      <div id="ideas"></div>
+    </section>
+
+    <section data-s="members" hidden>
+      <h1>Members</h1>
+      <div class="row"><input type="search" id="q" placeholder="Search name or email" style="min-width:280px"><button class="btn" id="qgo">Search</button></div>
+      <div id="mem"></div>
+    </section>
+  </main>
+</div>
+<div id="msg"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>(function(){
+var sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');
+var $=function(id){return document.getElementById(id);};
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+function gbp(p){return '£'+((p||0)/100).toFixed(2);}
+function day(s){return s?new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'–';}
+function toast(t){var m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.display='none';},2600);}
+async function rpc(n,a){var r=await sb.rpc(n,a||{});if(r.error)throw new Error(r.error.message);return r.data;}
+function fail(e){toast(e.message||String(e));}
+
+// ---------- sign in
+async function start(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('login').hidden=false;$('app').hidden=true;return;}
+  var me=await sb.from('profiles').select('is_admin,first_name').eq('id',s.user.id).maybeSingle();
+  if(!me.data||!me.data.is_admin){$('login').hidden=false;$('app').hidden=true;$('lerr').textContent='This account is not an admin.';await sb.auth.signOut();return;}
+  $('login').hidden=true;$('app').hidden=false;$('who').textContent=s.user.email;show('overview');
+}
+$('lf').onsubmit=async function(e){e.preventDefault();$('lerr').textContent='';
+  var r=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('pw').value='';if(r.error){$('lerr').textContent=r.error.message;return;}start();};
+$('out').onclick=async function(e){e.preventDefault();await sb.auth.signOut();location.reload();};
+
+// ---------- views
+document.querySelectorAll('.top nav button').forEach(function(b){b.onclick=function(){show(b.dataset.v);};});
+function show(v){
+  document.querySelectorAll('.top nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+  document.querySelectorAll('section[data-s]').forEach(function(s){s.hidden=s.dataset.s!==v;});
+  ({overview:overview,review:review,ideas:ideas,members:members})[v]().catch(fail);
+}
+
+async function overview(){
+  var o=await rpc('admin_overview');
+  $('asof').textContent='Live figures, '+new Date().toLocaleString('en-GB');
+  var t=[['Members',o.members],['Plus members',o.plus],['New this week',o.new_7d],['Active this week',o.active_7d],
+    ['Steps today',(o.steps_today||0).toLocaleString('en-GB')],['Waitlist',o.waitlist],['Founding places left',o.founding_left],
+    ['Rewards pending',gbp(o.rewards_pending_pence)],['Rewards available',gbp(o.rewards_available_pence)],['Paid out this month',gbp(o.paid_month_pence)],
+    ['Held withdrawals',o.withdrawals_held,o.withdrawals_held>0],['Open reports',o.reports_open,o.reports_open>0],['Fraud flags',o.flags_open,o.flags_open>0],
+    ['Open ideas',o.ideas_open],['Hidden ideas',o.ideas_hidden,o.ideas_hidden>0],['Withdrawals live',o.withdrawals_live===true?'Yes':'No']];
+  $('tiles').innerHTML=t.map(function(x){return '<div class="tile'+(x[2]?' warn':'')+'"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join('');
+}
+
+async function payout(body){
+  var r=await sb.functions.invoke('payout',{body:body});
+  if(r.error){var m=null;try{m=(await r.error.context.json()).error;}catch(e){}throw new Error(m||'Something went wrong');}
+}
+async function review(){
+  var q=await rpc('admin_review_queue');
+  $('wd').innerHTML=q.withdrawals.length?q.withdrawals.map(function(w){return '<div class="card row"><div style="flex:1"><b>'+gbp(w.amount)+'</b> to '+esc(w.member)+' (account ending '+esc(w.bank||'?')+')<br><span class="muted">'+esc(w.reason||'')+' · '+day(w.at)+'</span></div><button class="btn" data-pay="'+w.id+'">Pay</button><button class="btn bad" data-ret="'+w.id+'">Return to balance</button></div>';}).join(''):'<p class="muted">Nothing held.</p>';
+  $('rp').innerHTML=q.reports.length?q.reports.map(function(r){return '<div class="card row"><div style="flex:1"><b>'+esc(r.reason)+'</b> on '+esc(r.type)+'<br><span class="muted">'+esc(r.details||'')+' · '+day(r.at)+'</span></div><button class="btn" data-rep="'+r.id+'" data-a="actioned">Actioned</button><button class="btn sec" data-rep="'+r.id+'" data-a="dismissed">Dismiss</button></div>';}).join(''):'<p class="muted">No open reports.</p>';
+  $('fl').innerHTML=q.flags.length?q.flags.map(function(f){return '<div class="card row"><div style="flex:1"><b>'+esc(f.member)+'</b> risk '+esc(f.score)+' · at stake '+gbp(f.exposure)+'<br><span class="muted">'+esc((f.reasons||[]).join(', '))+' · '+day(f.at)+'</span></div><button class="btn sec" data-flag="'+f.id+'" data-d="cleared">Clear</button><button class="btn bad" data-flag="'+f.id+'" data-d="upheld">Uphold</button></div>';}).join(''):'<p class="muted">No open flags.</p>';
+}
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.pay){if(!confirm('Pay this withdrawal? It goes to Wise for you to approve.'))return;await payout({action:'review-pay',withdrawal:b.dataset.pay});toast('Sent to Wise');review();}
+    else if(b.dataset.ret){var why=prompt('Reason (the member sees this):');if(!why)return;await payout({action:'review-return',withdrawal:b.dataset.ret,reason:why});toast('Returned to balance');review();}
+    else if(b.dataset.rep){await rpc('admin_close_report',{p_report:b.dataset.rep,p_action:b.dataset.a});toast('Done');review();}
+    else if(b.dataset.flag){await rpc('admin_decide_flag',{p_flag:b.dataset.flag,p_decision:b.dataset.d});toast('Done');review();}
+    else if(b.dataset.hide){await rpc('admin_set_idea',{p_idea:+b.dataset.hide,p_hidden:b.dataset.h==='1'});toast('Saved');ideas();}
+    else if(b.dataset.del){if(!confirm('Delete this idea for good? Its votes go too.'))return;await rpc('admin_delete_idea',{p_idea:+b.dataset.del});toast('Deleted');ideas();}
+  }catch(err){fail(err);}
+});
+document.addEventListener('change',async function(e){
+  var s=e.target;
+  try{
+    if(s.dataset.status){await rpc('admin_set_idea',{p_idea:+s.dataset.status,p_status:s.value});toast('Status saved');ideas();}
+    else if(s.dataset.merge&&s.value){if(!confirm('Merge into the chosen idea? Votes move across.')){s.value='';return;}await rpc('admin_set_idea',{p_idea:+s.dataset.merge,p_merge_into:+s.value});toast('Merged');ideas();}
+  }catch(err){fail(err);}
+});
+
+var L={open:'Open',planned:'Planned',building:'Being built',done:'Built'};
+async function ideas(){
+  var list=await rpc('ideas_list',{p_sort:$('isort').value});
+  if(!list.length){$('ideas').innerHTML='<p class="muted">No ideas yet.</p>';return;}
+  $('ideas').innerHTML=list.map(function(i){
+    var st='<select data-status="'+i.id+'">'+Object.keys(L).map(function(k){return '<option value="'+k+'"'+(k===i.status?' selected':'')+'>'+L[k]+'</option>';}).join('')+'</select>';
+    var mg='<select data-merge="'+i.id+'"><option value="">Merge into…</option>'+list.filter(function(x){return x.id!==i.id&&!x.hidden;}).map(function(x){return '<option value="'+x.id+'">'+esc(x.title.slice(0,50))+' ('+x.votes+')</option>';}).join('')+'</select>';
+    return '<div class="card row" style="align-items:flex-start'+(i.hidden?';opacity:.6':'')+'"><div class="votes">'+i.votes+'</div><div style="flex:1;min-width:240px"><b>'+esc(i.title)+'</b>'+(i.body?'<br><span class="muted">'+esc(i.body)+'</span>':'')+'<br><span class="muted">'+esc(i.author)+' · '+day(i.created_at)+'</span> '+(i.status!=='open'?'<span class="tag t-'+i.status+'">'+L[i.status]+'</span> ':'')+(i.hidden?'<span class="tag t-hidden">Hidden</span>':'')+'</div><div class="row">'+st+mg+'<button class="btn sec" data-hide="'+i.id+'" data-h="'+(i.hidden?'0':'1')+'">'+(i.hidden?'Show again':'Hide')+'</button><button class="btn bad" data-del="'+i.id+'">Delete</button></div></div>';
+  }).join('');
+}
+$('isort').onchange=function(){ideas().catch(fail);};$('ireload').onclick=function(){ideas().catch(fail);};
+
+async function members(){
+  var list=await rpc('admin_members',{p_search:$('q').value||null});
+  $('mem').innerHTML=list.length?'<table><tr><th>Name</th><th>Email</th><th>Plan</th><th>Town</th><th>Joined</th><th>Last steps</th><th>Target</th><th>Balance</th></tr>'+list.map(function(m){return '<tr><td>'+esc(m.name||'–')+(m.admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps_day)+'</td><td>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</td><td>'+gbp(m.balance_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No members found.</p>';
+}
+$('qgo').onclick=function(){members().catch(fail);};$('q').onkeydown=function(e){if(e.key==='Enter')members().catch(fail);};
+
+start().catch(fail);
+})();</script></body></html>
