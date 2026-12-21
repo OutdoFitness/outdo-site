@@ -258,11 +258,11 @@ async function plan(plus){
   :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, up to £3.25 a month from challenges you pick, and monthly championship prizes. Your app switches to Plus straight away.</p>
    <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)</button></div>`;
  }
- if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?89.99:109.99):9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':'monthly')}]});}
+ if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?99.99:109.99):9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':'monthly')}]});}
  if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
  if(q==='cancelled'&&!plus)h='<p style="font-weight:800;margin:0 0 10px">No payment taken. You can go Plus whenever you’re ready.</p>'+h;
  if(!plus&&!offer){const {data:f}=await sb.rpc('my_founding');
-  if(f&&f.eligible)h=h.replace('<b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)','<b>£89.99 a year for life</b>Founding member price, website only: £7.50 a month. '+f.left+' of 500 places left');}
+  if(f&&f.eligible)h=h.replace('<b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)','<b>£99.99 a year for life</b>Founding member price, website only: £8.33 a month. '+f.left+' of 500 places left');}
  if(plus){const {data:code}=await sb.rpc('my_referral_code');
   if(code){const link='https://joinoutdo.com/account.html?ref='+code;
    h+=`<div style="margin-top:18px;padding-top:16px;border-top:1px solid #E3E8DF"><h3>Invite a friend to Plus</h3><p style="margin:8px 0 0">They get their first month half price. Once they’ve paid their 3rd month, you get £5 in your Outdo wallet.</p>
