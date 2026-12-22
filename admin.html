@@ -131,6 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <h2>Busiest phones</h2><p class="muted" style="font-size:13px">Server calls an hour. Normal is under about 60; hundreds or thousands means something is stuck in a loop, like the bug fixed in build 186.</p><div id="hbusy"></div>
       <h2>Errors and crashes</h2><div id="herr"></div>
       <h2>Steps not syncing</h2><p class="muted" style="font-size:13px">Members who had steps recently but nothing for 3+ days: their watch or phone may have stopped sharing.</p><div id="hstale"></div>
+      <h2>How hard targets and challenges are</h2><p class="muted" style="font-size:13px">Aim: step targets hit on about 70% of days (60 to 80% is right), challenges completed about 75% of the time. Targets adjust themselves weekly; challenges get 10% bigger after each one a member completes and 10% smaller after a miss.</p><div id="hhard"></div>
     </section>
 
     <section data-s="sales" hidden>
@@ -631,6 +632,10 @@ async function health(){
   $('hbusy').innerHTML=(h.busiest||[]).length?'<table><tr><th>Member</th><th>Calls an hour</th><th>Total calls</th><th>Version</th></tr>'+h.busiest.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td style="'+(x.per_hour>300?'color:#b3261e;font-weight:700':'')+'">'+x.per_hour+'</td><td>'+x.requests+'</td><td>'+esc(x.version||'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing yet.</p>';
   $('herr').innerHTML=(h.errors||[]).length?'<table><tr><th>Error</th><th>Times</th><th>Phones</th><th>Last</th></tr>'+h.errors.map(function(e){return '<tr><td style="font-size:13px">'+esc(e.msg)+'</td><td>'+e.count+'</td><td>'+e.phones+'</td><td>'+new Date(e.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td></tr>';}).join('')+'</table>':'<p class="muted">No errors. Good.</p>';
   $('hstale').innerHTML=(h.stale||[]).length?'<table><tr><th>Member</th><th>Plan</th><th>Last steps</th></tr>'+h.stale.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td>'+esc(x.plan)+'</td><td>'+day(x.last)+'</td></tr>';}).join('')+'</table>':'<p class="muted">Everyone with recent steps is syncing.</p>';
+  try{var cs=await rpc('admin_challenge_stats'),tg=cs.target||{},TN={very_easy:'Very easy',easy:'Easy',medium:'Medium',hard:'Hard',very_hard:'Very hard',extreme:'Extreme'};
+    var tc=function(p,lo,hi){return p==null?'':p<lo||p>hi?'color:#b3261e;font-weight:700':'color:#2E6B3F';};
+    $('hhard').innerHTML='<div class="tile"><small>Step targets hit, last 21 days</small><b style="'+tc(tg.pct,60,80)+'">'+(tg.pct==null?'–':tg.pct+'%')+'</b><small>'+(tg.days||0)+' member-days</small></div>'+
+      '<table><tr><th>Challenge level</th><th>Finished</th><th>Completed</th><th>Rate</th></tr>'+(cs.tiers||[]).map(function(x){return '<tr><td>'+TN[x.tier]+'</td><td>'+x.finished+'</td><td>'+x.completed+'</td><td style="'+tc(x.pct,60,90)+'">'+(x.pct==null?'–':x.pct+'%')+'</td></tr>';}).join('')+'</table>';}catch(e){$('hhard').innerHTML='<p class="muted">Not available yet.</p>';}
   $('hhours').onchange=function(){health().catch(fail);};
 }
 async function members(){
