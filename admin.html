@@ -72,6 +72,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <div class="grid" id="kpi"></div>
       <h2>Members and activity</h2>
       <div class="grid" id="tiles"></div>
+      <h2>Prize pots</h2><p class="muted">Each month's pot is fixed on the 7th. Paid = championship prizes credited the following month. Unclaimed = places won by Free members (their prize isn't paid; the top 3 Plus in each race still win).</p>
+      <div id="prizes"></div>
       <h2>Quick links</h2>
       <div class="row">
         <a class="btn sec" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a>
@@ -256,6 +258,8 @@ async function home(){
     ['Held withdrawals',o.withdrawals_held,o.withdrawals_held>0],['Open reports',o.reports_open,o.reports_open>0],['Fraud flags',o.flags_open,o.flags_open>0],
     ['Open ideas',o.ideas_open],['Hidden ideas',o.ideas_hidden,o.ideas_hidden>0],['Withdrawals live',o.withdrawals_live===true?'Yes':'No']];
   $('tiles').innerHTML=t.map(function(x){return '<div class="tile'+(x[2]?' warn':'')+'"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>';}).join('');
+  var pz=await rpc('admin_prize_summary').catch(function(){return [];});
+  $('prizes').innerHTML=pz.length?'<table class="pl"><tr><th>Month</th><th class="n">Plus members</th><th class="n">Pot</th><th class="n">Paid</th><th class="n">Unclaimed</th></tr>'+pz.map(function(x){var m=new Date(x.month+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric'});return '<tr><td>'+esc(m)+'</td><td class="n">'+x.plus_members+'</td><td class="n">'+gbp(x.pot)+'</td><td class="n">'+(x.settled?gbp(x.paid):'not settled yet')+'</td><td class="n">'+(x.settled?gbp(x.unclaimed)+' ('+(x.pot?Math.round(x.unclaimed/x.pot*100):0)+'%)':'–')+'</td></tr>';}).join('')+'</table>':'<p class="muted">The first month\'s pot is recorded on the 7th.</p>';
 }
 
 var STORE={google_play:'Google Play',app_store:'App Store',web:'Website',gift:'Gift'};
