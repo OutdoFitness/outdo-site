@@ -89,7 +89,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 
     <section data-s="members" hidden>
       <h1>Members</h1><p class="muted">Tap a member to see their walking, rewards and subscription, add a private note or gift them Plus.</p>
-      <div class="row"><input type="search" id="q" placeholder="Search name or email" style="min-width:260px"><button class="btn" id="qgo">Search</button></div>
+      <div class="row"><input type="search" id="q" placeholder="Search name, email or town" style="min-width:240px">
+        <select id="msort"><option value="joined">Newest members</option><option value="owed">Owed the most</option><option value="withdrawn">Withdrawn the most</option><option value="earned">Earned the most</option><option value="avg_steps">Most steps (30 days)</option><option value="last_steps">Last walked</option><option value="target">Highest target</option><option value="duels">Most duels running</option><option value="name">Name</option></select>
+        <select id="mdir"><option value="1">Highest first</option><option value="0">Lowest first</option></select>
+        <select id="mplan"><option value="">All plans</option><option value="plus">Plus</option><option value="free">Free</option><option value="youth">Youth (13 to 17)</option></select>
+        <button class="btn" id="qgo">Show</button></div>
+      <p class="muted" id="msum" style="font-size:14px"></p>
       <div id="mem"></div>
     </section>
 
@@ -558,9 +563,13 @@ async function ideas(){
 $('isort').onchange=function(){ideas().catch(fail);};$('ireload').onclick=function(){ideas().catch(fail);};
 
 async function members(){
-  var list=await rpc('admin_members',{p_search:$('q').value||null});
-  $('mem').innerHTML=list.length?'<table><tr><th>Name</th><th>Email</th><th>Plan</th><th>Town</th><th>Joined</th><th>Last steps</th><th>Target</th><th>Balance</th></tr>'+list.map(function(m){return '<tr class="click" data-mid="'+m.id+'"><td>'+esc(m.name||'–')+(m.admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email)+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps_day)+'</td><td>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</td><td>'+gbp(m.balance_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">No members found.</p>';
+  var list=await rpc('admin_members_v2',{p_search:$('q').value||null,p_sort:$('msort').value,p_desc:$('mdir').value==='1',p_plan:$('mplan').value||null});
+  var nf=function(v){return v==null?'–':Number(v).toLocaleString('en-GB');};
+  var tot=function(k){return list.reduce(function(t,m){return t+(+m[k]||0);},0);};
+  $('msum').textContent=list.length+' members shown · owed '+gbp(tot('owed'))+' · withdrawn '+gbp(tot('withdrawn'))+' · earned '+gbp(tot('earned'));
+  $('mem').innerHTML=list.length?'<div style="overflow:auto"><table><tr><th>Name</th><th>Email</th><th>Plan</th><th>League</th><th>Town</th><th>Joined</th><th>Last walked</th><th>Avg steps</th><th>Target</th><th>Duels</th><th>Earned</th><th>Withdrawn</th><th>Owed</th></tr>'+list.map(function(m){return '<tr class="click" data-mid="'+m.id+'"><td>'+esc(m.name||'–')+(m.is_admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email||'')+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.league||'–')+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps)+'</td><td>'+nf(m.avg_steps)+'</td><td>'+nf(m.target)+'</td><td>'+(m.duels||0)+'</td><td>'+gbp(m.earned)+'</td><td>'+gbp(m.withdrawn)+'</td><td><b>'+gbp(m.owed)+'</b></td></tr>';}).join('')+'</table></div>':'<p class="muted">No members found.</p>';
 }
+['msort','mdir','mplan'].forEach(function(k){$(k).onchange=function(){members().catch(fail);};});
 $('qgo').onclick=function(){members().catch(fail);};$('q').onkeydown=function(e){if(e.key==='Enter')members().catch(fail);};
 
 start().catch(fail);
