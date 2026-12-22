@@ -70,6 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <section data-s="home">
       <h1>Home</h1><p class="muted" id="asof"></p>
       <div class="grid" id="kpi"></div>
+      <div class="card" id="owedHome" style="margin-top:12px"><span class="muted">Checking money owed…</span></div>
       <h2>Members and activity</h2>
       <div class="grid" id="tiles"></div>
       <h2>Prize pots</h2><p class="muted">Each month's pot is fixed on the 7th. Paid = championship prizes credited the following month. Unclaimed = places won by Free members (their prize isn't paid; the top 3 Plus in each race still win).</p>
@@ -246,6 +247,11 @@ function pl(f){
 async function home(){
   var r=await Promise.all([rpc('admin_overview'),rpc('admin_finance')]),o=r[0],f=r[1],p=pl(f);
   $('asof').textContent='Live figures, '+new Date().toLocaleString('en-GB');
+  Promise.all([rpc('admin_liability'),sb.functions.invoke('payout',{body:{action:'hq-money'}}).then(function(x){return x.error?null:x.data;},function(){return null;})]).then(function(z){
+    var L=z[0],w=z[1]&&z[1].wise?z[1].wise.balancePence:null,o=L.owed_pence||0,short=w!=null&&w<o;
+    $('owedHome').innerHTML='<div class="row" style="justify-content:space-between"><div><small class="muted">Owed to members (not yet paid out)</small><br><b style="font-size:24px">'+gbp(o)+'</b></div><div><small class="muted">In Wise</small><br><b style="font-size:24px">'+(w!=null?gbp(w):'–')+'</b></div></div>'
+      +(w==null?'<p class="muted" style="margin:6px 0 0">Could not reach Wise. Full breakdown in Needs attention.</p>':short?'<p style="color:#b3261e;margin:6px 0 0"><b>Short by '+gbp(o-w)+'.</b> Top up Wise.</p>':'<p style="margin:6px 0 0"><b>Covered</b> by '+gbp(w-o)+'.</p>');
+  }).catch(function(e){$('owedHome').textContent='Money owed: '+(e.message||e);});
   var nb=(o.withdrawals_held||0)+(o.reports_open||0)+(o.flags_open||0);$('nb').hidden=!nb;$('nb').textContent=nb;
   var k=[['Plus members',f.plus_members,(f.paying_members)+' paying · '+f.gifted_members+' gifted'],
     ['Revenue this month',gbp(p.net),'after fees · '+gbp(p.gross)+' billed'],
