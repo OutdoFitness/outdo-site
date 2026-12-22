@@ -151,9 +151,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
           <label>Plus members now<br><input type="number" id="fy_plus" min="0" style="width:110px"></label>
           <label>Growth a month %<br><input type="number" id="fy_growth" value="15" step="1" style="width:90px"></label>
           <label>Revenue per Plus member, after fees £<br><input type="number" id="fy_rev" value="8.49" step="0.01" style="width:110px"></label>
-          <label>Cashback per Plus member £<br><input type="number" id="fy_cb" step="0.01" style="width:100px"></label>
+          <label>Step targets met %<br><input type="number" id="fy_hit" value="75" min="0" max="100" style="width:90px"></label>
+          <label>Do a paying duel %<br><input type="number" id="fy_duel" value="100" min="0" max="100" style="width:90px"></label>
+          <label>Win their paying duel %<br><input type="number" id="fy_win" value="65" min="0" max="100" style="width:90px"></label>
           <label>Challenges per Plus member £<br><input type="number" id="fy_ch" step="0.01" style="width:100px"></label>
-          <label>Duel bonuses per Plus member £<br><input type="number" id="fy_du" step="0.01" style="width:100px"></label>
+          <label>League prize places won by Plus %<br><input type="number" id="fy_plusw" value="30" min="0" max="100" style="width:90px"></label>
           <label>Running costs a month £<br><input type="number" id="fy_cost" step="0.01" style="width:110px"></label>
         </div><p class="muted" style="font-size:13px;margin:8px 0 0" id="fybasis"></p></div>
         <div class="grid" id="fytiles"></div>
@@ -360,31 +362,38 @@ async function financeYear(f){
   if(n>0)rates.push({label:new Date(f.month).toLocaleDateString('en-GB',{month:'long'})+' (projected)',cb:j.cashback_pence/n,ch:j.challenges_pence/n,du:j.duel_pence/n});
   var avg=function(k){return rates.length?rates.reduce(function(t,r){return t+r[k];},0)/rates.length:0;};
   var rec=costs.filter(function(c){return c.recurring;}).reduce(function(t,c){return t+c.pence;},0);
-  if(!FY){$('fy_plus').value=n;$('fy_cb').value=(avg('cb')/100).toFixed(2);$('fy_ch').value=(avg('ch')/100).toFixed(2);$('fy_du').value=(avg('du')/100).toFixed(2);$('fy_cost').value=(rec/100).toFixed(2);FY=1;}
-  $('fybasis').textContent='Reward rates are the average per Plus member over '+(rates.map(function(r){return r.label;}).join(' and ')||'no data yet')
-    +'. Prize pot each month is £135 plus 50p per Plus member (the prize rules). Running costs are your monthly subscriptions in Costs ('+gbp(rec)+'). Change any number to see a different year.';
+  var KEYS=['fy_plus','fy_growth','fy_rev','fy_hit','fy_duel','fy_win','fy_ch','fy_plusw','fy_cost'];
+  if(!FY){$('fy_plus').value=n;$('fy_ch').value=(avg('ch')/100).toFixed(2);$('fy_cost').value=(rec/100).toFixed(2);
+    try{var sv=JSON.parse(localStorage.getItem('outdo_fy')||'{}');KEYS.forEach(function(k){if(sv[k]!=null&&sv[k]!=='')$(k).value=sv[k];});}catch(e){}FY=1;}
+  $('fybasis').innerHTML='How each line is worked out, per Plus member a month:<br>'
+    +'• <b>Cashback</b>: £4 a month for hitting every target (days 1 to 28), times the % of targets met. Days that reach 50 to 99% of target also earn a share, so real cashback can be a little higher.<br>'
+    +'• <b>Duel bonus</b>: 10% of that week\'s cashback, up to 10p, for winning your one paying duel a month, times the % who do one and the % who win.<br>'
+    +'• <b>Prize pot</b>: £135 plus 50p per Plus member each month (prize rules). Only places won by Plus members are paid (Free winners\' prizes are not paid out), and a race only pays once 10 Plus members are in it, so with fewer than 60 Plus members (10 in each of 6 leagues) only part of the pot can pay. The Plus thank-you for the top Plus members is small and not included.<br>'
+    +'• <b>Running costs</b>: your monthly subscriptions in Costs ('+gbp(rec)+'). Actual challenge payouts so far average '+gbp(Math.round(avg('ch')))+' per Plus member ('+(rates.map(function(r){return r.label;}).join(' and ')||'no data yet')+'). Your numbers are saved in this browser.';
   var draw=function(){
     var plus=+$('fy_plus').value||0,g=(+$('fy_growth').value||0)/100,rev=Math.round((+$('fy_rev').value||0)*100),
-        cb=Math.round((+$('fy_cb').value||0)*100),ch=Math.round((+$('fy_ch').value||0)*100),du=Math.round((+$('fy_du').value||0)*100),cost=Math.round((+$('fy_cost').value||0)*100);
+        hit=Math.min(100,Math.max(0,+$('fy_hit').value||0))/100,dl=Math.min(100,Math.max(0,+$('fy_duel').value||0))/100,wn=Math.min(100,Math.max(0,+$('fy_win').value||0))/100,
+        cb=Math.round(400*hit),du=Math.round(Math.min(10,0.1*100*hit)*dl*wn),ch=Math.round((+$('fy_ch').value||0)*100),pw=Math.min(100,Math.max(0,+$('fy_plusw').value||0))/100,cost=Math.round((+$('fy_cost').value||0)*100);
+    try{var o={};KEYS.forEach(function(k){o[k]=$(k).value;});localStorage.setItem('outdo_fy',JSON.stringify(o));}catch(e){}
     var start=new Date(f.month);start.setMonth(start.getMonth()+1);
     $('fyintro').textContent='Projection for '+start.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' to the following '+new Date(start.getFullYear(),start.getMonth()+11,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})+', starting from today\'s members and real reward rates.';
     var rows=[],cum=0,T={m:0,r:0,cb:0,ch:0,du:0,pz:0,gp:0,c:0,np:0},be=null,m=plus;
     for(var i=0;i<12;i++){
       m=i===0?plus*(1+g):m*(1+g);var M=Math.round(m),d=new Date(start.getFullYear(),start.getMonth()+i,1);
-      var R=M*rev,CB=M*cb,CH=M*ch,DU=M*du,PZ=13500+50*M,GP=R-CB-CH-DU-PZ,NP=GP-cost;cum+=NP;
+      var R=M*rev,CB=M*cb,CH=M*ch,DU=M*du,POT=13500+50*M,PZ=Math.round(POT*pw*Math.min(1,M/60)),GP=R-CB-CH-DU-PZ,NP=GP-cost;cum+=NP;
       if(be===null&&NP>=0)be=d;
       T.r+=R;T.cb+=CB;T.ch+=CH;T.du+=DU;T.pz+=PZ;T.gp+=GP;T.c+=cost;T.np+=NP;
-      rows.push('<tr><td>'+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td class="n">'+M.toLocaleString('en-GB')+'</td><td class="n">'+gbp(R)+'</td><td class="n">−'+gbp(CB+CH+DU)+'</td><td class="n">−'+gbp(PZ)+'</td><td class="n"><span class="'+cls(GP)+'">'+gbp(GP)+'</span></td><td class="n">−'+gbp(cost)+'</td><td class="n"><b class="'+cls(NP)+'">'+gbp(NP)+'</b></td><td class="n"><span class="'+cls(cum)+'">'+gbp(cum)+'</span></td></tr>');
+      rows.push('<tr><td>'+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td class="n">'+M.toLocaleString('en-GB')+'</td><td class="n">'+gbp(R)+'</td><td class="n">−'+gbp(CB+CH+DU)+'</td><td class="n">−'+gbp(PZ)+'<br><small class="muted">of '+gbp(POT)+' pot</small></td><td class="n"><span class="'+cls(GP)+'">'+gbp(GP)+'</span></td><td class="n">−'+gbp(cost)+'</td><td class="n"><b class="'+cls(NP)+'">'+gbp(NP)+'</b></td><td class="n"><span class="'+cls(cum)+'">'+gbp(cum)+'</span></td></tr>');
     }
-    var perM=rev-cb-ch-du-50,beN=perM>0?Math.ceil((13500+cost)/perM):null;
+    var perM=rev-cb-ch-du-50*pw,beN=perM>0?Math.ceil((13500*pw+cost)/perM):null;
     $('fytiles').innerHTML=[['Plus members in 12 months',Math.round(m).toLocaleString('en-GB'),'from '+plus.toLocaleString('en-GB')+' now'],
       ['Revenue for the year',gbp(T.r),'after store fees'],['Gross profit',gbp(T.gp),pct(T.gp,T.r)+' after rewards and prizes'],
       ['Net profit',gbp(T.np),'after running costs'],['Break-even',beN?beN.toLocaleString('en-GB')+' Plus':'never at these rates',be?'reached '+be.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'not within 12 months']]
       .map(function(x){return '<div class="tile"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>';}).join('');
-    $('fytable').innerHTML='<table class="pl"><tr><th>Month</th><th class="n">Plus</th><th class="n">Revenue</th><th class="n">Cashback, challenges, duels</th><th class="n">Prize pot</th><th class="n">Gross profit</th><th class="n">Running costs</th><th class="n">Net profit</th><th class="n">Running total</th></tr>'+rows.join('')
+    $('fytable').innerHTML='<table class="pl"><tr><th>Month</th><th class="n">Plus</th><th class="n">Revenue</th><th class="n">Cashback, challenges, duels</th><th class="n">League prizes paid</th><th class="n">Gross profit</th><th class="n">Running costs</th><th class="n">Net profit</th><th class="n">Running total</th></tr>'+rows.join('')
       +'<tr class="tot"><td>Year</td><td></td><td class="n">'+gbp(T.r)+'</td><td class="n">−'+gbp(T.cb+T.ch+T.du)+'</td><td class="n">−'+gbp(T.pz)+'</td><td class="n">'+gbp(T.gp)+'</td><td class="n">−'+gbp(T.c)+'</td><td class="n">'+gbp(T.np)+'</td><td></td></tr></table>';
   };
-  ['fy_plus','fy_growth','fy_rev','fy_cb','fy_ch','fy_du','fy_cost'].forEach(function(k){$(k).oninput=draw;});
+  KEYS.forEach(function(k){$(k).oninput=draw;});
   draw();
 }
 async function finance(){
