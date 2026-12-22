@@ -206,10 +206,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <section data-s="costs" hidden>
       <h1>Costs</h1><p class="muted">Running costs for the profit figure: hosting, builds, marketing and so on. Monthly costs repeat every month from the month you add them.</p>
       <div class="card row">
-        <input type="text" id="clabel" placeholder="What for, e.g. Supabase" style="flex:1;min-width:180px">
+        <input type="text" id="clabel" placeholder="What for, e.g. Supabase Pro" style="flex:1;min-width:180px">
         <label>£ <input type="number" id="camt" min="0" step="0.01" placeholder="0.00"></label>
         <input type="date" id="cmonth">
-        <label class="row" style="gap:6px"><input type="checkbox" id="crec"> Every month</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="crec"> Monthly subscription</label>
         <button class="btn" id="cadd">Add cost</button>
       </div>
       <div id="clist"></div>
@@ -421,7 +421,8 @@ document.addEventListener('click',async function(e){var b=e.target.closest('butt
 async function costs(){
   if(!$('cmonth').value)$('cmonth').value=new Date().toISOString().slice(0,10);
   var c=await rpc('admin_costs');
-  $('clist').innerHTML=c.length?'<table class="pl"><tr><th>Month</th><th>What for</th><th>Repeats</th><th class="n">Amount</th><th></th></tr>'+c.map(function(x){return '<tr><td>'+new Date(x.month).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td>'+esc(x.label)+'</td><td>'+(x.recurring?'Every month':'Once')+'</td><td class="n">'+gbp(x.pence)+'</td><td><button class="btn sec" data-delcost="'+x.id+'">Remove</button></td></tr>';}).join('')+'</table>':'<p class="muted">No costs added yet.</p>';
+  var tbl=function(rows,title,note){var t=rows.reduce(function(a,x){return a+x.pence;},0);return '<h2>'+title+' <span class="muted" style="font-size:15px;font-weight:400">'+gbp(t)+note+'</span></h2>'+(rows.length?'<table class="pl"><tr><th>'+(rows[0].recurring?'Since':'Month')+'</th><th>What for</th><th class="n">Amount</th><th></th></tr>'+rows.map(function(x){return '<tr><td>'+new Date(x.month).toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td>'+esc(x.label)+'</td><td class="n">'+gbp(x.pence)+'</td><td><button class="btn sec" data-delcost="'+x.id+'">Remove</button></td></tr>';}).join('')+'</table>':'<p class="muted">None yet.</p>');};
+  $('clist').innerHTML=tbl(c.filter(function(x){return x.recurring;}),'Monthly subscriptions',' a month')+tbl(c.filter(function(x){return !x.recurring;}),'One-off costs',' in total');
 }
 $('cadd').onclick=async function(){
   try{var l=$('clabel').value.trim(),a=Math.round(parseFloat($('camt').value)*100);
