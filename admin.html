@@ -183,6 +183,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <section data-s="review" hidden>
       <h1>Needs attention</h1>
       <h2>Wise</h2><div class="card" id="wise"><span class="muted">Checking Wise…</span></div>
+      <h2>Money owed to members</h2><div class="card" id="owed"><span class="muted">Loading…</span></div>
       <h2>Held withdrawals</h2><div id="wd"></div>
       <h2>Member reports</h2><div id="rp"></div>
       <h2>Fraud flags</h2><div id="fl"></div>
@@ -389,10 +390,39 @@ async function settings(){
   var f=(s.settings.find(function(x){return x.key==='finance';})||{}).value||{};
   $('fin').innerHTML=Object.keys(FIN).map(function(k){var d=FIN[k];return '<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+d[0]+'</span>'+(d[1]==='bool'?'<input type="checkbox" data-fk="'+k+'"'+(f[k]?' checked':'')+'>':'<input type="number" step="0.1" data-fk="'+k+'" value="'+esc(f[k])+'">')+'</div>';}).join('')+'<button class="btn" id="fsave">Save assumptions</button>';
   $('fsave').onclick=async function(){try{var v={};document.querySelectorAll('[data-fk]').forEach(function(i){v[i.dataset.fk]=i.type==='checkbox'?i.checked:parseFloat(i.value);});await rpc('admin_set_finance',{p_value:v});toast('Saved');}catch(e){fail(e);}};
-  $('sset').innerHTML='<table><tr><th>Setting</th><th>Value</th><th>What it does</th></tr>'+s.settings.filter(function(x){return x.key!=='finance';}).map(function(x){return '<tr><td>'+esc(x.key)+'</td><td>'+esc(typeof x.value==='object'?JSON.stringify(x.value):x.value)+'</td><td class="muted">'+esc(x.description||'')+'</td></tr>';}).join('')+'</table>';
+  $('sset').innerHTML='<table><tr><th>Setting</th><th>Value</th><th>What it does</th><th></th></tr>'+s.settings.filter(function(x){return x.key!=='finance';}).map(function(x){return '<tr><td>'+esc(x.key)+'</td><td><textarea data-sk="'+esc(x.key)+'" rows="1" style="min-width:220px;font:13px monospace">'+esc(JSON.stringify(x.value))+'</textarea></td><td class="muted">'+esc(x.description||'')+'</td><td><button class="btn sec" data-ssave="'+esc(x.key)+'">Save</button></td></tr>';}).join('')+'</table>';
+  document.querySelectorAll('[data-ssave]').forEach(function(b){b.onclick=async function(){var k=b.dataset.ssave,t=document.querySelector('[data-sk="'+k+'"]').value,v;
+    try{v=JSON.parse(t);}catch(e){return toast('That isn\'t valid: use numbers, true/false, "text" in quotes, or {...}');}
+    if(!confirm('Change '+k+' to '+t+'? It takes effect straight away for everyone.'))return;
+    try{await rpc('admin_set_setting',{p_key:k,p_value:v});toast('Saved');}catch(e){fail(e);}};});
   $('audit').innerHTML=s.audit.length?'<table><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr>'+s.audit.map(function(a){return '<tr><td>'+new Date(a.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(a.who)+'</td><td>'+esc(String(a.action).replace(/_/g,' '))+'</td><td class="muted" style="font-size:13px">'+esc(a.detail?JSON.stringify(a.detail):'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing yet.</p>';
 }
 
+var EDIT_TABLES=[['profiles','Profile'],['targets','Daily target'],['day_targets','Targets by day'],['daily_totals','Steps by day'],['duels','Duels'],['challenge_picks','Challenges'],['ledger','Wallet entries'],['subscriptions','Subscriptions'],['plus_pairs','Plus for 2'],['league_placements','League'],['notification_prefs','Notification settings'],['notifications','Notices'],['cheers','Cheers'],['activities','Walks and runs']];
+async function loadRows(uid,table){
+  var box=$('erows');box.textContent='Loading…';
+  try{var r=await rpc('admin_rows',{p_table:table,p_user:uid,p_limit:60});}catch(e){box.textContent=e.message||e;return;}
+  var rows=r.rows||[],pk=r.pk.split(',');
+  if(!rows.length){box.innerHTML='<p class="muted">Nothing here.</p>';return;}
+  var cols=Object.keys(rows[0]).filter(function(c){return !/^(route|geom|polyline|points|raw)/.test(c);});
+  var keyOf=function(x){return pk.map(function(c){return x[c];}).join('|');};
+  var cell=function(v){return v==null?'':typeof v==='object'?JSON.stringify(v):String(v);};
+  box.innerHTML='<table style="font-size:13px"><tr>'+cols.map(function(c){return '<th>'+esc(c)+'</th>';}).join('')+'<th></th></tr>'+rows.map(function(x,i){
+    return '<tr data-i="'+i+'">'+cols.map(function(c){var ro=pk.indexOf(c)>=0||c==='created_at';var v=cell(x[c]);
+      return '<td>'+(ro?'<span class="muted">'+esc(v.length>14?v.slice(0,8)+'…':v)+'</span>':'<input data-c="'+esc(c)+'" value="'+esc(v)+'" style="width:'+Math.min(220,Math.max(70,v.length*8))+'px">')+'</td>';}).join('')
+      +'<td style="white-space:nowrap"><button class="btn sec" data-save="'+i+'">Save</button>'+(table==='ledger'&&x.type!=='withdrawal'&&x.status!=='reversed'?' <button class="btn bad" data-rev="'+x.id+'">Reverse</button>':'')+'</td></tr>';}).join('')+'</table>';
+  box.querySelectorAll('[data-save]').forEach(function(b){b.onclick=async function(){
+    var i=+b.dataset.save,x=rows[i],ch={},n=0;
+    box.querySelectorAll('tr[data-i="'+i+'"] input[data-c]').forEach(function(inp){var c=inp.dataset.c,old=cell(x[c]);if(inp.value!==old){var v=inp.value;
+      if(v===''&&x[c]==null)return;
+      if(typeof x[c]==='number')v=Number(v);else if(typeof x[c]==='boolean')v=(v==='true');else if(x[c]!==null&&typeof x[c]==='object'){try{v=JSON.parse(v);}catch(e){}}else if(v==='')v=null;
+      ch[c]=v;n++;}});
+    if(!n)return toast('Nothing changed');
+    if(!confirm('Save '+n+' change'+(n>1?'s':'')+' to '+table+'? '+JSON.stringify(ch)))return;
+    try{await rpc('admin_update_row',{p_table:table,p_pk:keyOf(x),p_changes:ch});toast('Saved');loadRows(uid,table);}catch(e){fail(e);}};});
+  box.querySelectorAll('[data-rev]').forEach(function(b){b.onclick=async function(){var why=prompt('Reverse this wallet entry? Reason:','');if(why===null)return;
+    try{await rpc('admin_reverse_entry',{p_entry:b.dataset.rev,p_reason:why||null});toast('Reversed');loadRows(uid,table);}catch(e){fail(e);}};});
+}
 async function openMember(id){
   var m=await rpc('admin_member',{p_user:id}),d=$('drawer');
   var gift=(m.subscriptions||[]).find(function(s){return s.store==='gift'&&s.status==='active';});
@@ -409,6 +439,20 @@ async function openMember(id){
     +'<h2>Subscriptions</h2>'+((m.subscriptions||[]).length?'<table><tr><th>Store</th><th>Status</th><th>Price</th><th>Ends</th></tr>'+m.subscriptions.map(function(s){return '<tr><td>'+esc(STORE[s.store]||s.store)+'</td><td>'+esc(s.status)+(s.cancelling?' (cancelling)':'')+'</td><td>'+gbp(s.price_pence)+'</td><td>'+day(s.end)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
     +'<h2>Challenges</h2>'+((m.challenges||[]).length?'<table><tr><th>Level</th><th>Status</th><th>Progress</th><th>Paid</th></tr>'+m.challenges.map(function(c){return '<tr><td>'+esc(TIER[c.tier]||c.tier)+'</td><td>'+esc(c.status)+'</td><td>'+c.done+' of '+c.sessions+'</td><td>'+gbp(c.paid_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
     +'<h2>Rewards history</h2>'+((m.ledger||[]).length?'<table><tr><th>Date</th><th>Type</th><th>Status</th><th>Amount</th></tr>'+m.ledger.map(function(l){return '<tr><td>'+day(l.at)+'</td><td>'+esc(l.type)+(l.reason?'<br><span class="muted">'+esc(l.reason)+'</span>':'')+'</td><td>'+esc(l.status)+'</td><td class="'+(l.pence<0?'neg':'pos')+'">'+gbp(l.pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>');
+  d.insertAdjacentHTML('beforeend',
+    '<h2>Wallet</h2><div class="card"><div class="row"><input type="number" id="adjp" step="0.01" placeholder="£ amount, minus to take off" style="width:190px"><input type="text" id="adjr" placeholder="Reason (they see this)" style="flex:1;min-width:160px"><button class="btn" id="adjgo">Adjust wallet</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Adds or takes money off their wallet straight away, shown as "From Outdo" with your reason. To undo one entry, use Reverse in Edit data, Wallet entries.</p></div>'
+    +'<h2>Duels</h2><div class="card" id="mduels">Loading…</div>'
+    +'<h2>Edit data</h2><div class="card"><div class="row"><select id="etab">'+EDIT_TABLES.map(function(t){return '<option value="'+t[0]+'">'+t[1]+'</option>';}).join('')+'</select><button class="btn sec" id="eload">Show</button></div><div id="erows" style="overflow:auto;margin-top:10px"></div><p class="muted" style="font-size:13px;margin:8px 0 0">Change any box and press Save on that row. Every change is kept in the activity log in Settings, with the old and new values.</p></div>');
+  $('adjgo').onclick=async function(){var p=Math.round(parseFloat($('adjp').value)*100);if(!p)return toast('Enter an amount');
+    if(!confirm((p>0?'Add ':'Take off ')+gbp(Math.abs(p))+(p>0?' to ':' from ')+(m.name||'this member')+"'s wallet?"))return;
+    try{await rpc('admin_adjust_wallet',{p_user:m.id,p_pence:p,p_reason:$('adjr').value});toast('Wallet updated');openMember(m.id);}catch(e){fail(e);}};
+  var loadDuels=function(){rpc('admin_member_duels',{p_user:m.id}).then(function(ds){
+    $('mduels').innerHTML=ds.length?'<table><tr><th>Against</th><th>Type</th><th>Starts</th><th>Status</th><th></th></tr>'+ds.map(function(x){return '<tr><td>'+esc(x.opponent)+(x.pays?' <span class="muted">(paying)</span>':'')+'</td><td>'+esc(x.format||'steps')+'</td><td>'+day(x.starts)+'</td><td>'+esc(x.status)+'</td><td>'+(x.status==='active'?'<button class="btn bad" data-cduel="'+x.id+'" data-opp="'+esc(x.opponent)+'">Cancel</button>':'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">No duels.</p>';
+    $('mduels').querySelectorAll('[data-cduel]').forEach(function(b){b.onclick=async function(){var why=prompt('Cancel the duel with '+b.dataset.opp+'? Reason (optional). Both players get their paying duel pick back.','');if(why===null)return;
+      try{await rpc('admin_cancel_duel',{p_duel:b.dataset.cduel,p_reason:why||null,p_free_picks:true});toast('Duel cancelled');loadDuels();}catch(e){fail(e);}};});
+  }).catch(function(e){$('mduels').textContent='Could not load: '+(e.message||e);});};
+  loadDuels();
+  $('eload').onclick=function(){loadRows(m.id,$('etab').value);};
   d.hidden=false;d.scrollTop=0;
   $('dclose').onclick=function(){d.hidden=true;};
   var DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -441,9 +485,19 @@ async function payout(body){
   var r=await sb.functions.invoke('payout',{body:body});
   if(r.error){var m=null;try{m=(await r.error.context.json()).error;}catch(e){}throw new Error(m||'Something went wrong');}
 }
+async function owedCard(wiseP){
+  var L=await rpc('admin_liability'),o=L.owed_pence||0,h='';
+  h+='<div class="row" style="justify-content:space-between"><div><small class="muted">Owed to members (earned, not yet paid out)</small><br><b style="font-size:26px">'+gbp(o)+'</b> <span class="muted">('+(L.members_owed||0)+' members)</span></div>'
+    +'<div><small class="muted">Wise balance</small><br><b style="font-size:26px">'+(wiseP!=null?gbp(wiseP):'–')+'</b></div></div>';
+  h+='<p class="muted" style="font-size:14px">Of that: '+gbp(L.requested_pence)+' asked to withdraw, '+gbp(L.pending_pence)+' still being checked, '+gbp(L.under_review_pence)+' under review. The rest can be withdrawn any time.</p>';
+  if(wiseP!=null)h+=wiseP>=o?'<p><b>Covered.</b> Wise holds '+gbp(wiseP-o)+' more than members could ask for.</p>':'<p style="color:#b3261e"><b>Short by '+gbp(o-wiseP)+'.</b> If everyone withdrew today, Wise could not pay them all. Top up Wise.</p>';
+  if((L.top||[]).length)h+='<table><tr><th>Biggest balances</th><th>Owed</th></tr>'+L.top.map(function(x){return '<tr><td><a href="#" data-mem="'+x.id+'">'+esc(x.name||'Member')+'</a></td><td>'+gbp(x.owed)+'</td></tr>';}).join('')+'</table>';
+  $('owed').innerHTML=h;
+  $('owed').querySelectorAll('[data-mem]').forEach(function(a){a.onclick=function(e){e.preventDefault();openMember(a.dataset.mem);};});
+}
 async function wiseCard(){
   var r=await sb.functions.invoke('payout',{body:{action:'hq-money'}});
-  if(r.error){$('wise').innerHTML='<span class="muted">Could not reach Wise right now.</span>';return;}
+  if(r.error){$('wise').innerHTML='<span class="muted">Could not reach Wise right now.</span>';owedCard(null).catch(function(){});return;}
   var q=r.data,w=q.wise,due=q.waitingPence||0,h='';
   h+='<div class="row" style="justify-content:space-between"><div><small class="muted">Wise balance (GBP)</small><br><b style="font-size:26px">'+(w.balancePence==null?'–':gbp(w.balancePence))+'</b></div>'
     +'<div><small class="muted">Waiting for you to pay in Wise</small><br><b style="font-size:26px">'+gbp(due)+'</b> <span class="muted">('+w.waiting.length+')</span></div></div>';
@@ -453,6 +507,7 @@ async function wiseCard(){
   h+='<p class="muted" style="font-size:14px">UK rules mean Wise only lets the account owner release money, so payouts are created here and you pay them in Wise with one approval for all of them (Wise app or wise.com, Payments).</p>';
   h+='<div class="row"><a class="btn" href="https://wise.com/" target="_blank" rel="noopener">Pay in Wise</a><button class="btn sec" id="digestnow">Email me the review now</button></div>';
   $('wise').innerHTML=h;
+  owedCard(w.balancePence).catch(function(e){$('owed').textContent='Could not load: '+(e.message||e);});
   $('digestnow').onclick=async function(){try{await payout({action:'hq-digest-test'});toast('Sent to your email');}catch(e){fail(e);}};
 }
 async function review(){
