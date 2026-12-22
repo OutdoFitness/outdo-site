@@ -62,7 +62,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <button data-v="finance">Finance</button>
     <button data-v="discounts">Discounts</button>
     <button data-v="prizeduels">Prize duels</button>
-    <button data-v="racebadges">Race badges</button>
+    <button data-v="racebadges">Month-end results</button>
     <button data-v="costs">Costs</button>
     <button data-v="ideas">Ideas</button>
     <button data-v="review">Needs attention <span class="badge" id="nb" hidden></span></button>
@@ -197,17 +197,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </section>
 
     <section data-s="racebadges" hidden>
-      <h1>Race badges</h1><p class="muted">After a month's championships are settled, paste the results here to give members their badges. 1st, 2nd and 3rd get a place badge, 4th to 10th get a Top 10 badge, and anyone with a prize also gets a Prize winner badge. Badges only, no money: prizes are paid separately. Running it twice for the same month does nothing extra.</p>
-      <div class="card">
-        <div class="row" style="flex-wrap:wrap;gap:10px">
-          <label>Month <input type="month" id="rbperiod"></label>
-        </div>
-        <p class="muted" style="margin:10px 0 6px">One line per result: member id, league, race, position, prize in £. Races are consistent, improved, 5k or challenges. A header line is fine.</p>
-        <textarea id="rbcsv" rows="10" style="width:100%;font-family:inherit" placeholder="member id, league, race, position, prize
-3f1c…, gold, consistent, 1, 15
-9a2e…, gold, consistent, 2, 10"></textarea>
-        <div class="row" style="gap:10px;margin-top:10px"><button class="btn" id="rbcheck">Check</button><button class="btn" id="rbgo" disabled>Award badges</button><span class="muted" id="rbsum"></span></div>
-      </div>
+      <h1>Month-end championships</h1><p class="muted">Done automatically at 06:10 on the 3rd of every month for the month before (two days for late step syncs). Everyone keeps their place, 1st to 3rd get a place badge, 4th to 10th a Top 10 badge, prize winners a Prize winner badge, and Free members in prize places are told what Plus would have won. Prize money goes into wallets automatically only if Settings: <b>championship_auto_pay</b> is true. Otherwise check the results here and press Pay. Nothing is ever paid twice.</p>
+      <div class="card"><div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
+        <label>Month <input type="month" id="rbperiod"></label>
+        <button class="btn sec" id="rbsettle">Settle this month now</button><button class="btn" id="rbpay" disabled>Pay prizes into wallets</button><span class="muted" id="rbsum"></span></div></div>
       <div id="rbpreview"></div>
     </section>
 
@@ -412,21 +405,20 @@ function rbParse(){
 }
 async function racebadges(){
   if(!$('rbperiod').value){var d=new Date();d.setDate(0);$('rbperiod').value=d.toISOString().slice(0,7);}
-  $('rbcsv').oninput=function(){$('rbgo').disabled=true;$('rbsum').textContent='';};
-  $('rbcheck').onclick=function(){
-    var p=rbParse(),places=p.rows.filter(function(r){return r.position<=10;}).length,prizes=p.rows.filter(function(r){return r.prize_pence>0;}).length;
-    $('rbpreview').innerHTML=(p.bad.length?'<p class="neg">'+p.bad.map(esc).join('<br>')+'</p>':'')+(p.rows.length?'<table><tr><th>Member</th><th>League</th><th>Race</th><th>Position</th><th>Prize</th><th>Badges</th></tr>'+p.rows.map(function(r){
-      var b=[];if(r.position<=3)b.push(['1st','2nd','3rd'][r.position-1]);else if(r.position<=10)b.push('Top 10');if(r.prize_pence)b.push('Prize winner');
-      return '<tr><td>'+esc(r.user_id.slice(0,8))+'…</td><td>'+esc(r.league)+'</td><td>'+esc(RACES[r.race])+'</td><td>'+r.position+'</td><td>'+(r.prize_pence?gbp(r.prize_pence):'–')+'</td><td>'+(b.join(', ')||'none')+'</td></tr>';}).join('')+'</table>':'');
-    $('rbsum').textContent=p.rows.length+' results, '+places+' place badges, '+prizes+' prize badges'+(p.bad.length?', '+p.bad.length+' lines to fix':'');
-    $('rbgo').disabled=!p.rows.length||!!p.bad.length;
+  var mon=function(){return $('rbperiod').value+'-01';};
+  var draw=async function(){
+    var r=await rpc('admin_championship_results',{p_month:mon()});
+    if(!r.settled){$('rbsum').textContent='Not settled yet.';$('rbpay').disabled=true;$('rbpreview').innerHTML='';return;}
+    $('rbsum').textContent=r.unpaid_pence>0?gbp(r.unpaid_pence)+' of prizes not yet in wallets':'All prizes are in wallets.';
+    $('rbpay').disabled=!(r.unpaid_pence>0);
+    $('rbpreview').innerHTML=r.rows.length?'<table><tr><th>League</th><th>Race</th><th>Place</th><th>Member</th><th>Prize</th><th></th></tr>'+r.rows.map(function(x){
+      return '<tr><td>'+esc(x.league)+'</td><td>'+esc(x.race)+'</td><td>'+x.place+'</td><td><a href="#" data-mem="'+x.id+'">'+esc(x.name||'Member')+'</a></td><td>'+(x.prize_pence?gbp(x.prize_pence)+(x.thank_you?' (Plus thank-you)':''):x.missed_pence?'<span class="muted">Free: '+gbp(x.missed_pence)+' not paid</span>':'–')+'</td><td>'+(x.prize_pence?(x.credited?'In wallet':'Not paid yet'):'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nobody scored in that month.</p>';
+    $('rbpreview').querySelectorAll('[data-mem]').forEach(function(a){a.onclick=function(e){e.preventDefault();openMember(a.dataset.mem);};});
   };
-  $('rbgo').onclick=async function(){
-    var p=rbParse(),per=$('rbperiod').value;
-    if(!/^\d{4}-\d{2}$/.test(per))return toast('Pick the month');
-    if(!confirm('Give badges for '+per+' to these '+p.rows.length+' results? Members will see them straight away.'))return;
-    try{var n=await rpc('admin_award_race_badges',{p_period:per,p_results:p.rows});toast(n+' place badges given');$('rbgo').disabled=true;}catch(e){fail(e);}
-  };
+  $('rbperiod').onchange=function(){draw().catch(fail);};
+  $('rbsettle').onclick=async function(){if(!confirm('Settle '+$('rbperiod').value+' now? Places and badges are given straight away. No money moves.'))return;try{var r=await rpc('admin_settle_championships',{p_month:mon(),p_pay:false});toast(r.winners+' prize winners');draw();}catch(e){fail(e);}};
+  $('rbpay').onclick=async function(){if(!confirm('Put '+$('rbsum').textContent.split(' ')[0]+' of '+$('rbperiod').value+' prizes into winners\' wallets? They go in as pending, then the usual prize check.'))return;try{await rpc('admin_settle_championships',{p_month:mon(),p_pay:true});toast('Prizes are in wallets');draw();}catch(e){fail(e);}};
+  await draw();
 }
 document.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
   try{if(b.dataset.pdfund){if(!confirm('Has the creator\'s payment cleared? Opening it lets members join and commits the prize pot.'))return;await rpc('admin_set_prize_duel',{p_id:b.dataset.pdfund,p_status:'funded'});toast('Prize duel open');prizeduels();}
