@@ -62,7 +62,7 @@ input:focus,select:focus{outline:none;border-color:var(--path)}
   <div id="ucounty"><label for="ur">County</label><input id="ur" list="counties" autocomplete="off" placeholder="Start typing, e.g. Kent"><datalist id="counties"></datalist></div>
   <div id="uregion" hidden><label for="ux">State, province or region</label><input id="ux" maxlength="60"></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">Your county puts you on its team for county championships. Only your county shows, never your town.</p>
-  <label class="tick"><input type="checkbox" id="uok" required><span>I’m 18 or over and agree to the <a href="terms.html">terms</a>, <a href="rules.html">prize rules</a> and <a href="privacy.html">privacy policy</a>.</span></label>
+  <label class="tick"><input type="checkbox" id="uok" required><span>I agree to the <a href="terms.html">terms</a>, <a href="rules.html">prize rules</a> and <a href="privacy.html">privacy policy</a>.</span></label>
   <label class="tick"><input type="checkbox" id="umk"><span>Email me tips, challenges and offers from Outdo. Optional, unsubscribe any time.</span></label>
   <button class="btn" style="width:100%;margin-top:16px" id="b-up">Create my account</button>
   <div class="msg" id="m-up" role="status"></div>
@@ -139,15 +139,19 @@ $('f-up').onsubmit=async e=>{e.preventDefault();
  if(!name)return say('m-up','Add your first name.');
  if(pw.length<8)return say('m-up','Use at least 8 characters for your password.');
  const age=ageOn(dob);if(age<0)return say('m-up','Add your date of birth.');
- if(age<18)return say('m-up','Outdo is for adults at launch. Nothing has been saved.');
- if(!$('uok').checked)return say('m-up','Tick the box to confirm you’re 18 or over.');
+ if(age<13)return say('m-up','Sorry, you need to be 13 or over to use Outdo. Nothing has been saved.');
+ if(!$('uok').checked)return say('m-up','Tick the box to agree to the terms.');
+ const chk=await sb.rpc('age_check',{p_email:email,p_dob:dob}).then(r=>r.data,()=>null);
+ if(chk==='mismatch')return say('m-up','This email has already been used with a different date of birth. If that was a mistake, email hello@joinoutdo.com.');
+ if(chk==='under13')return say('m-up','Sorry, you need to be 13 or over to use Outdo. Nothing has been saved.');
+ const teen=age<18;
  let region=null;
  if(country==='GB'){const r=$('ur').value.trim();if(r){const all=Object.values(REG.uk).flat();const hit=all.find(x=>x.toLowerCase()===r.toLowerCase());if(!hit)return say('m-up','Pick your county from the list, or leave it blank for now.');region=hit;}}
  else{const r=$('ux').value.replace(/\s+/g,' ').trim().slice(0,60);region=r.length>=2?r:null;}
  let tz='Europe/London';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz;}catch(_){}
  $('b-up').disabled=true;say('m-up','',true);
  const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:'https://joinoutdo.com/confirmed.html',
-  data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:'',marketing:$('umk').checked?'true':'false'}}});
+  data:{first_name:name,date_of_birth:dob,country,region:region||'',time_zone:tz,activities:['walk'],motivations:[],active_days:[],height_cm:'',marketing:(!teen&&$('umk').checked)?'true':'false'}}});
  $('b-up').disabled=false;
  if(error)return say('m-up',/registered|exists/i.test(error.message)?'That email already has an account. Sign in instead.':/rate|limit/i.test(error.message)?'Too many sign-ups just now. Wait a few minutes and try again.':'Account not created. Check your details and try again.');
  window.oaEv&&oaEv('sign_up',{method:'email'});
@@ -188,7 +192,7 @@ async function load(){
   sb.from('targets').select('steps').eq('user_id',uid).maybeSingle()]);
  const p=prof.data||{first_name:'there',membership:'free'};
  $('who').textContent=p.first_name; $('greet').textContent='Hello '+p.first_name;
- const plus=p.membership==='plus'; $('plan').textContent=plus?'Plus member':'Free member'; $('plan').className='pill'+(plus?'':' free');
+ const plus=p.membership==='plus'; $('plan').textContent=plus?'Plus member':p.membership==='youth'?'Youth member':'Free member'; $('plan').className='pill'+(plus?'':' free');
  const byDay=new Map((days.data||[]).map(r=>[r.day,r]));
  const list=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*864e5);const r=byDay.get(ymd(d));list.push({day:ymd(d),steps:r&&r.steps!=null?r.steps:null,m:r?r.walking_m:null});}
  // Target: from the server if set, otherwise about 10% above your recent 7-day average (what the app starts you on).
@@ -249,6 +253,8 @@ async function plan(plus){
   h='<h3>You’re on Plus through Google Play</h3><p style="margin:8px 0 0">Manage or cancel it in the Play Store, under Payments and subscriptions.</p>';
  }else if(plus){
   h='<h3>You’re on Plus</h3><p style="margin:8px 0 0">Thanks for testing Outdo.</p>';
+ }else if(p.membership==='youth'){
+  h='<h3>You’re on Outdo Youth</h3><p style="margin:8px 0 0">Free and private for members aged 13 to 17. Cashback and prizes open on your 18th birthday, and we’ll let you know.</p>';
  }else{
   const deal=offer==='trial'?{t:'Your first month of Plus is free',d:'You walk enough to have earned it. Try Plus for a month on us, then £9.99 a month. Cancel before the month ends and you pay nothing. Cashback from your free month is added once your first payment goes through.',b:'First month free'}
    :offer==='comeback'?{t:'Come back: first month half price',d:'Your target and league are waiting. Your first month back is £4.99, then £9.99 a month. Cancel any time.',b:'£4.99 for the first month'}
