@@ -57,6 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <button data-v="members">Members</button>
     <button data-v="leagues">Leagues and activity</button>
     <button data-v="message">Message everyone</button>
+    <button data-v="health">App health</button>
     <button data-v="sales">Sales</button>
     <button data-v="finance">Finance</button>
     <button data-v="discounts">Discounts</button>
@@ -120,6 +121,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
         <p class="muted" style="font-size:13px;margin:10px 0 0">Offers never go to members under 18. Keep offers honest: if you promise something (like "hit 70,000 steps this week for £1 off"), you'll need to pay it, by hand in Edit data for now.</p>
       </div>
       <h2>Sent</h2><div id="bsent"></div>
+    </section>
+
+    <section data-s="health" hidden>
+      <h1>App health</h1><p class="muted">How Outdo is running on members' phones (build 187 and later). Each phone sends a small summary at most every 15 minutes. Green is quick, amber is noticeable, red is annoying.</p>
+      <div class="row"><select id="hhours"><option value="1">Last hour</option><option value="24" selected>Last 24 hours</option><option value="168">Last 7 days</option></select></div>
+      <div class="grid" id="hsum"></div>
+      <h2>Slowest things (90% of the time it's quicker than this)</h2><div id="hslow"></div>
+      <h2>Busiest phones</h2><p class="muted" style="font-size:13px">Server calls an hour. Normal is under about 60; hundreds or thousands means something is stuck in a loop, like the bug fixed in build 186.</p><div id="hbusy"></div>
+      <h2>Errors and crashes</h2><div id="herr"></div>
+      <h2>Steps not syncing</h2><p class="muted" style="font-size:13px">Members who had steps recently but nothing for 3+ days: their watch or phone may have stopped sharing.</p><div id="hstale"></div>
     </section>
 
     <section data-s="sales" hidden>
@@ -262,7 +273,7 @@ document.querySelectorAll('.side button').forEach(function(b){b.onclick=function
 function show(v){
   document.querySelectorAll('.side button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});$('drawer').hidden=true;window.scrollTo(0,0);
   document.querySelectorAll('section[data-s]').forEach(function(s){s.hidden=s.dataset.s!==v;});
-  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,prizeduels:prizeduels,racebadges:racebadges,costs:costs,ideas:ideas,review:review,settings:settings,leagues:leagues,message:message})[v]().catch(fail);
+  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,prizeduels:prizeduels,racebadges:racebadges,costs:costs,ideas:ideas,review:review,settings:settings,leagues:leagues,message:message,health:health})[v]().catch(fail);
 }
 
 function pct(n,d){return d?Math.round(n*100/d)+'%':'–';}
@@ -606,6 +617,20 @@ async function message(){
   $('bsend').onclick=async function(){var who=$('baud').selectedOptions[0].text;
     if(!confirm('Send "'+$('btitle').value+'" to '+who+' now? This can\'t be unsent.'))return;
     try{var n=await rpc('admin_broadcast',{p_title:$('btitle').value,p_body:$('bbody').value,p_category:$('bcat').value,p_audience:$('baud').value,p_link:'/'});toast('Sent to '+n+' members');$('bbody').value='';message();}catch(e){fail(e);}};
+}
+
+var NICE={'rpc:duel_live':'Duel scores','table:duels':'Duels list','rpc:start_duel':'Starting a duel','action:start_duel':'Start duel (button to done)','rpc:community_members':'Leaderboards','table:profiles':'Profile','rpc:my_wallet':'Wallet','rpc:my_league':'League','fn:payout':'Payouts','fn:device-sync':'Watch sync','table:daily_totals':'Steps'};
+async function health(){
+  var h=await rpc('admin_app_health',{p_hours:+$('hhours').value});
+  var col=function(ms){return ms==null?'':ms<800?'color:#2E6B3F':ms<2000?'color:#b7791f':'color:#b3261e;font-weight:700';};
+  var sec=function(ms){return ms==null?'–':ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s';};
+  var vers=Object.keys(h.versions||{}).map(function(k){return k+': '+h.versions[k];}).join(' · ')||'–';
+  $('hsum').innerHTML=[['Phones reporting',h.phones||0,vers],['Reports',h.reports||0,'in this period'],['Errors',(h.errors||[]).reduce(function(t,e){return t+(+e.count);},0),(h.errors||[]).length+' different']].map(function(t){return '<div class="tile"><small>'+t[0]+'</small><b>'+t[1]+'</b><small>'+esc(t[2])+'</small></div>';}).join('');
+  $('hslow').innerHTML=(h.slowest||[]).length?'<table><tr><th>What</th><th>Usually</th><th>90% under</th><th>Worst</th><th>Calls</th><th>Failed</th><th>Phones</th></tr>'+h.slowest.map(function(x){return '<tr><td>'+esc(NICE[x.name]||x.name)+'<br><span class="muted" style="font-size:12px">'+esc(x.name)+'</span></td><td style="'+col(x.p50)+'">'+sec(x.p50)+'</td><td style="'+col(x.p90)+'">'+sec(x.p90)+'</td><td>'+sec(x.worst)+'</td><td>'+x.calls+'</td><td>'+(x.failed?'<b style="color:#b3261e">'+x.failed+'</b>':0)+'</td><td>'+x.phones+'</td></tr>';}).join('')+'</table>':'<p class="muted">No reports yet. Phones start reporting from build 187.</p>';
+  $('hbusy').innerHTML=(h.busiest||[]).length?'<table><tr><th>Member</th><th>Calls an hour</th><th>Total calls</th><th>Version</th></tr>'+h.busiest.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td style="'+(x.per_hour>300?'color:#b3261e;font-weight:700':'')+'">'+x.per_hour+'</td><td>'+x.requests+'</td><td>'+esc(x.version||'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing yet.</p>';
+  $('herr').innerHTML=(h.errors||[]).length?'<table><tr><th>Error</th><th>Times</th><th>Phones</th><th>Last</th></tr>'+h.errors.map(function(e){return '<tr><td style="font-size:13px">'+esc(e.msg)+'</td><td>'+e.count+'</td><td>'+e.phones+'</td><td>'+new Date(e.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td></tr>';}).join('')+'</table>':'<p class="muted">No errors. Good.</p>';
+  $('hstale').innerHTML=(h.stale||[]).length?'<table><tr><th>Member</th><th>Plan</th><th>Last steps</th></tr>'+h.stale.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td>'+esc(x.plan)+'</td><td>'+day(x.last)+'</td></tr>';}).join('')+'</table>':'<p class="muted">Everyone with recent steps is syncing.</p>';
+  $('hhours').onchange=function(){health().catch(fail);};
 }
 async function members(){
   var list=await rpc('admin_members_v2',{p_search:$('q').value||null,p_sort:$('msort').value,p_desc:$('mdir').value==='1',p_plan:$('mplan').value||null});
