@@ -197,10 +197,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </section>
 
     <section data-s="racebadges" hidden>
-      <h1>Month-end championships</h1><p class="muted">Done automatically at 05:10 on the 1st of every month for the month just finished (5 hours for late step syncs; the app shows "Finalising last month's results" until then). Everyone keeps their place, 1st to 3rd get a place badge, 4th to 10th a Top 10 badge, prize winners a Prize winner badge, and Free members in prize places are told what Plus would have won. Prizes go straight into winners' wallets as pending (Settings: <b>championship_auto_pay</b>), then the usual 3-day check before they can withdraw. You still approve every withdrawal in Wise. Nothing is ever paid twice.</p>
+      <h1>Month-end championships</h1><p class="muted">Done automatically at 05:10 on the 1st of every month for the month just finished (5 hours for late step syncs; the app shows "Finalising last month's results" until then). Everyone keeps their place, 1st to 3rd get a place badge, 4th to 10th a Top 10 badge, prize winners a Prize winner badge, and Free members in prize places are told what Plus would have won. Prizes go straight into winners' wallets as pending (Settings: <b>championship_auto_pay</b>), then the usual 3-day check before they can withdraw. Held prizes can't be withdrawn until you approve them. You still approve every withdrawal in Wise. Nothing is ever paid twice.</p>
       <div class="card"><div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
         <label>Month <input type="month" id="rbperiod"></label>
-        <button class="btn sec" id="rbsettle">Settle this month now</button><button class="btn" id="rbpay" disabled>Pay prizes into wallets</button><span class="muted" id="rbsum"></span></div></div>
+        <button class="btn sec" id="rbsettle">Settle this month now</button><button class="btn" id="rbpay" disabled>Pay prizes into wallets</button><span class="muted" id="rbsum"></span></div>
+        <div class="row" style="flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
+        <label>League <select id="rblg"><option value="">All</option><option>foundation</option><option>bronze</option><option>silver</option><option>gold</option><option>platinum</option><option>elite</option></select></label>
+        <label>Race <select id="rbrace"><option value="">All</option><option value="consistent">Most consistent</option><option value="improved">Most improved</option><option value="five_k">5K improver</option><option value="challenges">Challenge champion</option></select></label>
+        <button class="btn" id="rbapprove">Approve all waiting</button><span class="muted" id="rbrev"></span></div>
+        <p class="muted" style="font-size:13px;margin:8px 0 0">Claude reviews every winner after the 05:10 settle: no sign of cheating = approved, yes or maybe = held (the prize shows as under review in their wallet and can't be withdrawn). You can approve or hold any prize yourself.</p></div>
       <div id="rbpreview"></div>
     </section>
 
@@ -411,11 +416,20 @@ async function racebadges(){
     if(!r.settled){$('rbsum').textContent='Not settled yet.';$('rbpay').disabled=true;$('rbpreview').innerHTML='';return;}
     $('rbsum').textContent=r.unpaid_pence>0?gbp(r.unpaid_pence)+' of prizes not yet in wallets':'All prizes are in wallets.';
     $('rbpay').disabled=!(r.unpaid_pence>0);
-    $('rbpreview').innerHTML=r.rows.length?'<table><tr><th>League</th><th>Race</th><th>Place</th><th>Member</th><th>Prize</th><th></th></tr>'+r.rows.map(function(x){
-      return '<tr><td>'+esc(x.league)+'</td><td>'+esc(x.race)+'</td><td>'+x.place+'</td><td><a href="#" data-mem="'+x.id+'">'+esc(x.name||'Member')+'</a></td><td>'+(x.prize_pence?gbp(x.prize_pence)+(x.thank_you?' (Plus thank-you)':''):x.missed_pence?'<span class="muted">Free: '+gbp(x.missed_pence)+' not paid</span>':'–')+'</td><td>'+(x.prize_pence?(x.credited?'In wallet':'Not paid yet'):'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nobody scored in that month.</p>';
+    var lg=$('rblg').value,rc=$('rbrace').value,rows=r.rows.filter(function(x){return (!lg||x.league===lg)&&(!rc||x.race_key===rc);});
+    $('rbrev').textContent=r.waiting+' waiting, '+r.held+' held';
+    var tag=function(x){if(!x.prize_pence)return '';var t={waiting:'Waiting',approved:'Approved',held:'<b class="neg">Held</b>'}[x.review]||x.review;
+      return t+(x.reviewed_by?' <span class="muted">('+esc(x.reviewed_by)+')</span>':'')+(x.review_note?'<br><span class="muted" style="font-size:12px">'+esc(x.review_note)+'</span>':'')
+        +'<br>'+(x.review!=='approved'?'<button class="btn" data-pd="approved" data-u="'+x.id+'" data-l="'+x.league+'" data-r="'+x.race_key+'">Approve</button> ':'')
+        +(x.review!=='held'?'<button class="btn bad" data-pd="held" data-u="'+x.id+'" data-l="'+x.league+'" data-r="'+x.race_key+'">Hold</button>':'');};
+    $('rbpreview').innerHTML=rows.length?'<table><tr><th>League</th><th>Race</th><th>Place</th><th>Member</th><th>Prize</th><th>Wallet</th><th>Review</th></tr>'+rows.map(function(x){
+      return '<tr><td>'+esc(x.league)+'</td><td>'+esc(x.race)+'</td><td>'+x.place+'</td><td><a href="#" data-mem="'+x.id+'">'+esc(x.name||'Member')+'</a></td><td>'+(x.prize_pence?gbp(x.prize_pence)+(x.thank_you?' (Plus thank-you)':''):x.missed_pence?'<span class="muted">Free: '+gbp(x.missed_pence)+' not paid</span>':'–')+'</td><td>'+(x.prize_pence?(x.credited?'In wallet':'Not paid yet'):'')+'</td><td>'+tag(x)+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nobody in that league or race.</p>';
+    $('rbpreview').querySelectorAll('[data-pd]').forEach(function(b){b.onclick=async function(){var note=b.dataset.pd==='held'?prompt('Why hold it? (only you see this)',''):null;if(b.dataset.pd==='held'&&note===null)return;try{await rpc('admin_prize_decide',{p_month:mon(),p_user:b.dataset.u,p_league:b.dataset.l,p_race:b.dataset.r,p_decision:b.dataset.pd,p_note:note});toast(b.dataset.pd==='held'?'Held':'Approved');draw();}catch(e){fail(e);}};});
     $('rbpreview').querySelectorAll('[data-mem]').forEach(function(a){a.onclick=function(e){e.preventDefault();openMember(a.dataset.mem);};});
   };
   $('rbperiod').onchange=function(){draw().catch(fail);};
+  $('rblg').onchange=$('rbrace').onchange=function(){draw().catch(fail);};
+  $('rbapprove').onclick=async function(){var lg=$('rblg').value||null,rc=$('rbrace').value||null;if(!confirm('Approve every waiting prize'+(lg?' in '+lg:'')+(rc?', '+$('rbrace').selectedOptions[0].text:'')+'?'))return;try{var n=await rpc('admin_prize_decide',{p_month:mon(),p_user:null,p_league:lg,p_race:rc,p_decision:'approved',p_note:null});toast(n+' approved');draw();}catch(e){fail(e);}};
   $('rbsettle').onclick=async function(){if(!confirm('Settle '+$('rbperiod').value+' now? Places and badges are given straight away. No money moves.'))return;try{var r=await rpc('admin_settle_championships',{p_month:mon(),p_pay:false});toast(r.winners+' prize winners');draw();}catch(e){fail(e);}};
   $('rbpay').onclick=async function(){if(!confirm('Put '+$('rbsum').textContent.split(' ')[0]+' of '+$('rbperiod').value+' prizes into winners\' wallets? They go in as pending, then the usual prize check.'))return;try{await rpc('admin_settle_championships',{p_month:mon(),p_pay:true});toast('Prizes are in wallets');draw();}catch(e){fail(e);}};
   await draw();
