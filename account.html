@@ -262,9 +262,9 @@ async function plan(plus){
   h=deal?`<h3>${deal.t}</h3><p style="margin:8px 0 0">${deal.d}</p>
    <div class="plans2"><button class="best" id="monthly"><b>${deal.b}</b>Monthly Plus, cancel any time</button><button id="annual"><b>£109.99 a year</b>Or save with yearly (no offer)</button></div>`
   :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, up to £3.25 a month from challenges you pick, and monthly championship prizes. Your app switches to Plus straight away.</p>
-   <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)</button></div>`;
+   <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)</button><button id="pair"><b>Plus for 2: £17.99 a month</b>Full Plus for two adults, one bill. Both earn and race for prizes. Add the second person in the app after you join. Website only</button></div>`;
  }
- if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?99.99:109.99):9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':'monthly')}]});}
+ if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?99.99:109.99):sub.plan==='pair'?17.99:9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':sub.plan==='pair'?'for 2':'monthly')}]});}
  if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
  if(q==='cancelled'&&!plus)h='<p style="font-weight:800;margin:0 0 10px">No payment taken. You can go Plus whenever you’re ready.</p>'+h;
  if(!plus&&!offer){const {data:f}=await sb.rpc('my_founding');
@@ -277,6 +277,7 @@ async function plan(plus){
  $('planbody').innerHTML=h;
  if($('annual'))$('annual').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:109.99,plan:'annual'});go('stripe-checkout',{plan:'annual'});};
  if($('monthly'))$('monthly').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:9.99,plan:'monthly'});go('stripe-checkout',{plan:'monthly',offer:offer||undefined,ref:ref||undefined});};
+ if($('pair'))$('pair').onclick=()=>{window.oaEv&&oaEv('begin_checkout',{currency:'GBP',value:17.99,plan:'pair'});go('stripe-checkout',{plan:'pair'});};
  if($('manage'))$('manage').onclick=()=>go('stripe-portal',{});
 }
 load();
