@@ -566,6 +566,11 @@ async function review(){
   $('fl').innerHTML=q.flags.length?q.flags.map(function(f){return '<div class="card row"><div style="flex:1"><b>'+esc(f.member)+'</b> risk '+esc(f.score)+' · at stake '+gbp(f.exposure)+'<br><span class="muted">'+esc((f.reasons||[]).join(', '))+' · '+day(f.at)+'</span></div><button class="btn sec" data-flag="'+f.id+'" data-d="cleared">Clear</button><button class="btn bad" data-flag="'+f.id+'" data-d="upheld">Uphold</button></div>';}).join(''):'<p class="muted">No open flags.</p>';
 }
 document.addEventListener('click',async function(e){
+  var wk=e.target.closest('.wk-edit');if(wk){var sv=e.target.closest('[data-wksave]');if(!sv)return;
+    var id=sv.dataset.wksave,inp=document.querySelector('input[data-wk="'+id+'"]'),v=Math.round(+inp.value);
+    if(!v||v<1000||v>40000){toast('Pick between 1,000 and 40,000 steps a day');return;}
+    if(!confirm('Set next week to '+v.toLocaleString('en-GB')+' steps a day for '+(sv.dataset.name||'this member')+'? Their weekday pattern stays the same, and they get a notice.'))return;
+    try{await rpc('admin_set_next_week_average',{p_user:id,p_avg:v,p_reason:null});toast('Next week set');members().catch(fail);}catch(err){fail(err);}return;}
   var o=e.target.closest('[data-open],tr[data-mid]');if(o){e.preventDefault();openMember(o.dataset.open||o.dataset.mid).catch(fail);return;}
   var b=e.target.closest('button');if(!b)return;
   try{
@@ -643,7 +648,14 @@ async function members(){
   var nf=function(v){return v==null?'–':Number(v).toLocaleString('en-GB');};
   var tot=function(k){return list.reduce(function(t,m){return t+(+m[k]||0);},0);};
   $('msum').textContent=list.length+' members shown · owed '+gbp(tot('owed'))+' · withdrawn '+gbp(tot('withdrawn'))+' · earned '+gbp(tot('earned'));
-  $('mem').innerHTML=list.length?'<div style="overflow:auto"><table><tr><th>Name</th><th>Email</th><th>Plan</th><th>League</th><th>Town</th><th>Joined</th><th>Last walked</th><th>Avg steps</th><th>Target</th><th>Duels</th><th>Earned</th><th>Withdrawn</th><th>Owed</th></tr>'+list.map(function(m){return '<tr class="click" data-mid="'+m.id+'"><td>'+esc(m.name||'–')+(m.is_admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email||'')+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.league||'–')+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps)+'</td><td>'+nf(m.avg_steps)+'</td><td>'+nf(m.target)+'</td><td>'+(m.duels||0)+'</td><td>'+gbp(m.earned)+'</td><td>'+gbp(m.withdrawn)+'</td><td><b>'+gbp(m.owed)+'</b></td></tr>';}).join('')+'</table></div>':'<p class="muted">No members found.</p>';
+  var wk={};try{wk=await rpc('admin_week_overview',{p_ids:list.map(function(m){return m.id;})})||{};}catch(e){}
+  var chg=function(a,b){if(!a||!b)return '';var p=Math.round((a/b-1)*100);return '<span style="'+(p>0?'color:#2E6B3F':p<0?'color:#b3261e':'')+'">'+(p>0?'+':'')+p+'%</span>';};
+  $('mem').innerHTML=list.length?'<div style="overflow:auto"><table><tr><th>Name</th><th>Email</th><th>Plan</th><th>League</th><th>Town</th><th>Joined</th><th>Last walked</th><th>3 wks ago</th><th>2 wks ago</th><th>Last week</th><th>This week so far</th><th>This week\'s target</th><th>Hit</th><th>Next week</th><th>Duels</th><th>Earned</th><th>Withdrawn</th><th>Owed</th></tr>'+list.map(function(m){var w=wk[m.id]||{},nx=w.next_set||w.proposed;
+    var avgCell=function(v,prev){return '<td>'+nf(v)+(prev&&v?' <small>'+chg(v,prev)+'</small>':'')+'</td>';};
+    return '<tr class="click" data-mid="'+m.id+'"><td>'+esc(m.name||'–')+(m.is_admin?' <span class="tag">admin</span>':'')+'</td><td>'+esc(m.email||'')+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.league||'–')+'</td><td>'+esc(m.town||'–')+'</td><td>'+day(m.joined)+'</td><td>'+day(m.last_steps)+'</td>'+
+      avgCell(w.w3,null)+avgCell(w.w2,w.w3)+avgCell(w.w1,w.w2)+'<td>'+nf(w.w0)+(w.w0_days?' <small class="muted">('+w.w0_days+'d)</small>':'')+'</td><td>'+nf(w.this_target)+'</td><td>'+(w.hit_pct==null?'–':w.hit_pct+'%')+'</td>'+
+      '<td class="wk-edit" style="white-space:nowrap"><small class="muted">'+(w.next_set?(w.next_source==='hq'?'Set by HQ':'Set'):'Proposed')+'</small><br><input data-wk="'+m.id+'" type="number" step="50" min="1000" max="40000" value="'+(nx||'')+'" style="width:84px"> '+chg(nx,w.this_target)+' <button class="btn sec" data-wksave="'+m.id+'" data-name="'+esc(m.name||'')+'">Save</button></td>'+
+      '<td>'+(m.duels||0)+'</td><td>'+gbp(m.earned)+'</td><td>'+gbp(m.withdrawn)+'</td><td><b>'+gbp(m.owed)+'</b></td></tr>';}).join('')+'</table></div><p class="muted" style="font-size:13px">Steps are averages a day, Monday to Sunday. Next week is proposed from the last 3 weeks so targets are hit on about 7 days in 10; edit the number and press Save to set it (their weekday pattern stays the same). It\'s fixed for good at midnight on Sunday.</p>':'<p class="muted">No members found.</p>';
 }
 ['msort','mdir','mplan'].forEach(function(k){$(k).onchange=function(){members().catch(fail);};});
 $('qgo').onclick=function(){members().catch(fail);};$('q').onkeydown=function(e){if(e.key==='Enter')members().catch(fail);};
