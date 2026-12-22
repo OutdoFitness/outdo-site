@@ -55,6 +55,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <div class="brand">outdo<span>.</span> HQ</div>
     <button data-v="home" class="on">Home</button>
     <button data-v="members">Members</button>
+    <button data-v="leagues">Leagues and activity</button>
+    <button data-v="message">Message everyone</button>
     <button data-v="sales">Sales</button>
     <button data-v="finance">Finance</button>
     <button data-v="discounts">Discounts</button>
@@ -96,6 +98,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
         <button class="btn" id="qgo">Show</button></div>
       <p class="muted" id="msum" style="font-size:14px"></p>
       <div id="mem"></div>
+    </section>
+
+    <section data-s="leagues" hidden>
+      <h1>Leagues and activity</h1><p class="muted">Live, this month. Public names follow each member's leaderboard choice on the website; here you see everyone. <a href="leaders.html" target="_blank" rel="noopener">Public leaders page</a></p>
+      <div class="grid" id="astats"></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div><h2>Most steps this month</h2><div id="atop"></div></div><div><h2>Most improved this month</h2><div id="aimp"></div></div></div>
+      <h2>Who's winning each league</h2><p class="muted" id="lpots"></p>
+      <div class="row"><select id="lleague"><option value="">All leagues</option><option>elite</option><option>platinum</option><option>gold</option><option>silver</option><option>bronze</option><option>foundation</option></select><select id="lrace"><option value="">All races</option><option>Most consistent</option><option>Most improved</option><option>5K improver</option><option>Challenge champion</option></select><select id="lshow"><option value="3">Top 3</option><option value="10">Top 10</option><option value="40">All 40 prize places</option></select></div>
+      <div id="lboard"></div>
+    </section>
+
+    <section data-s="message" hidden>
+      <h1>Message everyone</h1><p class="muted">Each member gets it as their own notice in the app and a push on their phone (if they allow notifications and haven't switched that category off). It shows as from you, e.g. "Jared cheered you".</p>
+      <div class="card">
+        <div class="row"><select id="bcat"><option value="Cheers">Cheer</option><option value="Sponsored offers">Offer</option><option value="Challenges">Challenge</option><option value="Championships">Championships</option><option value="Achievements">Well done</option></select>
+        <select id="baud"><option value="all">Everyone</option><option value="plus">Plus members</option><option value="free">Free members</option><option value="youth">Youth (13 to 17)</option></select></div>
+        <input type="text" id="btitle" maxlength="80" placeholder="Title, e.g. Jared cheered you" style="width:100%;margin-top:10px" value="Jared cheered you">
+        <textarea id="bbody" maxlength="240" placeholder="Message, e.g. Keep going! 💪" style="width:100%;margin-top:10px"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="bsend">Send</button><span class="muted" id="bcount" style="font-size:13px"></span></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Offers never go to members under 18. Keep offers honest: if you promise something (like "hit 70,000 steps this week for £1 off"), you'll need to pay it, by hand in Edit data for now.</p>
+      </div>
+      <h2>Sent</h2><div id="bsent"></div>
     </section>
 
     <section data-s="sales" hidden>
@@ -238,7 +262,7 @@ document.querySelectorAll('.side button').forEach(function(b){b.onclick=function
 function show(v){
   document.querySelectorAll('.side button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});$('drawer').hidden=true;window.scrollTo(0,0);
   document.querySelectorAll('section[data-s]').forEach(function(s){s.hidden=s.dataset.s!==v;});
-  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,prizeduels:prizeduels,racebadges:racebadges,costs:costs,ideas:ideas,review:review,settings:settings})[v]().catch(fail);
+  ({home:home,members:members,sales:sales,finance:finance,discounts:discounts,prizeduels:prizeduels,racebadges:racebadges,costs:costs,ideas:ideas,review:review,settings:settings,leagues:leagues,message:message})[v]().catch(fail);
 }
 
 function pct(n,d){return d?Math.round(n*100/d)+'%':'–';}
@@ -562,6 +586,27 @@ async function ideas(){
 }
 $('isort').onchange=function(){ideas().catch(fail);};$('ireload').onclick=function(){ideas().catch(fail);};
 
+
+async function leagues(){
+  var r=await Promise.all([rpc('admin_activity_stats'),rpc('admin_league_leaders')]),a=r[0],L=r[1];
+  var nf=function(v){return Number(v||0).toLocaleString('en-GB');};
+  $('astats').innerHTML=[['Steps today',nf(a.steps_today),a.walkers_today+' walkers'],['Steps this month',nf(a.steps_month),nf(a.km_month)+' km'],['Steps ever',nf(a.steps_all),'all members']].map(function(t){return '<div class="tile"><small>'+t[0]+'</small><b>'+t[1]+'</b><small>'+t[2]+'</small></div>';}).join('');
+  $('atop').innerHTML=(a.top_steps||[]).length?'<table><tr><th>Member</th><th>Steps</th><th>Days</th></tr>'+a.top_steps.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td>'+nf(x.steps)+'</td><td>'+x.days+'</td></tr>';}).join('')+'</table>':'<p class="muted">No steps yet.</p>';
+  $('aimp').innerHTML=(a.top_improved||[]).length?'<table><tr><th>Member</th><th>Before</th><th>Now</th><th>Up</th></tr>'+a.top_improved.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td>'+nf(x.before)+'</td><td>'+nf(x.now)+'</td><td>'+(x.pct>0?'+':'')+x.pct+'%</td></tr>';}).join('')+'</table>':'<p class="muted">Needs a few days of this month and last.</p>';
+  var pots=L.league_pots||{};
+  $('lpots').textContent='Prize pot this month '+gbp(L.pot)+'. By league: '+(Object.keys(pots).map(function(k){return k+' '+gbp(pots[k]);}).join(' · ')||'no Plus members placed yet')+'. Each league pot is shared equally across its 4 races. Amounts below are what each place pays if they finish there; Free members show what they would have won.';
+  var draw=function(){var lg=$('lleague').value,rc=$('lrace').value,n=+$('lshow').value,rows=(L.rows||[]).filter(function(x){return (!lg||x.league===lg)&&(!rc||x.race===rc)&&x.place<=n;});
+    $('lboard').innerHTML=rows.length?'<div style="overflow:auto"><table><tr><th>League</th><th>Race</th><th>Place</th><th>Member</th><th>Plan</th><th>Score</th><th>Prize</th></tr>'+rows.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.league)+'</td><td>'+esc(x.race)+'</td><td>'+x.place+' of '+x.entrants+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.plan)+'</td><td>'+x.score+'</td><td>'+(x.prize_pence==null?'–':x.paid?'<b>'+gbp(x.prize_pence)+'</b>':'<span class="muted">'+gbp(x.prize_pence)+' (Free, not paid)</span>')+'</td></tr>';}).join('')+'</table></div>':'<p class="muted">Nobody racing yet this month.</p>';};
+  ['lleague','lrace','lshow'].forEach(function(k){$(k).onchange=draw;});draw();
+}
+async function message(){
+  var s=await rpc('admin_settings'),sent=(s.audit||[]).filter(function(a){return a.action==='broadcast';});
+  $('bsent').innerHTML=sent.length?'<table><tr><th>When</th><th>To</th><th>Message</th><th>Sent to</th></tr>'+sent.map(function(a){var d=a.detail||{};return '<tr><td>'+new Date(a.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</td><td>'+esc(d.category||'')+'</td><td><b>'+esc(d.title||'')+'</b><br>'+esc(d.body||'')+'</td><td>'+(d.sent||0)+'</td></tr>';}).join('')+'</table>':'<p class="muted">Nothing sent yet.</p>';
+  $('bcat').onchange=function(){var t=$('btitle');if($('bcat').value==='Cheers'){if(!t.value)t.value='Jared cheered you';}else if(t.value==='Jared cheered you')t.value='';};
+  $('bsend').onclick=async function(){var who=$('baud').selectedOptions[0].text;
+    if(!confirm('Send "'+$('btitle').value+'" to '+who+' now? This can\'t be unsent.'))return;
+    try{var n=await rpc('admin_broadcast',{p_title:$('btitle').value,p_body:$('bbody').value,p_category:$('bcat').value,p_audience:$('baud').value,p_link:'/'});toast('Sent to '+n+' members');$('bbody').value='';message();}catch(e){fail(e);}};
+}
 async function members(){
   var list=await rpc('admin_members_v2',{p_search:$('q').value||null,p_sort:$('msort').value,p_desc:$('mdir').value==='1',p_plan:$('mplan').value||null});
   var nf=function(v){return v==null?'–':Number(v).toLocaleString('en-GB');};
