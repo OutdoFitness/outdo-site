@@ -62,7 +62,7 @@ input:focus,select:focus{outline:none;border-color:var(--path)}
   <div id="ucounty"><label for="ur">County</label><input id="ur" list="counties" autocomplete="off" placeholder="Start typing, e.g. Kent"><datalist id="counties"></datalist></div>
   <div id="uregion" hidden><label for="ux">State, province or region</label><input id="ux" maxlength="60"></div>
   <p class="muted" style="font-size:14px;margin:10px 0 0">Your county puts you on its team for county championships. Only your county shows, never your town.</p>
-  <label class="tick"><input type="checkbox" id="uok" required><span>I agree to the <a href="terms.html">terms</a>, <a href="rules.html">prize rules</a> and <a href="privacy.html">privacy policy</a>.</span></label>
+  <label class="tick"><input type="checkbox" id="uok" required><span>I'm 18 or over and agree to the <a href="terms.html">terms</a>, <a href="rules.html">prize rules</a> and <a href="privacy.html">privacy policy</a>.</span></label>
   <label class="tick"><input type="checkbox" id="umk"><span>Email me tips, challenges and offers from Outdo. Optional, unsubscribe any time.</span></label>
   <button class="btn" style="width:100%;margin-top:16px" id="b-up">Create my account</button>
   <div class="msg" id="m-up" role="status"></div>
@@ -139,8 +139,8 @@ $('f-up').onsubmit=async e=>{e.preventDefault();
  if(!name)return say('m-up','Add your first name.');
  if(pw.length<8)return say('m-up','Use at least 8 characters for your password.');
  const age=ageOn(dob);if(age<0)return say('m-up','Add your date of birth.');
- if(age<13)return say('m-up','Sorry, you need to be 13 or over to use Outdo. Nothing has been saved.');
- if(!$('uok').checked)return say('m-up','Tick the box to agree to the terms.');
+ if(age<18)return say('m-up','Sorry, Outdo is for adults (18 or over) because it pays out real money. Nothing has been saved.');
+ if(!$('uok').checked)return say('m-up','Tick the box to confirm you’re 18 or over.');
  const chk=await sb.rpc('age_check',{p_email:email,p_dob:dob}).then(r=>r.data,()=>null);
  if(chk==='mismatch')return say('m-up','This email has already been used with a different date of birth. If that was a mistake, email hello@joinoutdo.com.');
  if(chk==='under13')return say('m-up','Sorry, you need to be 13 or over to use Outdo. Nothing has been saved.');
