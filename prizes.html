@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prize calculator: what could you win? | Outdo</title><meta name="description" content="See what every prize place pays as Outdo grows, from 50 members to 50 million."><link rel="canonical" href="https://joinoutdo.com/prizes.html"><link rel="icon" href="favicon.png"><style>*{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}a{color:#C5F58C}
+header{display:flex;align-items:center;gap:10px;margin-bottom:28px}header a{text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.5px}
+header span{color:#C5F58C}h1{font-size:34px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:28px 0 6px;color:#C5F58C}
+.muted{color:#A9BDB0}.card{background:#243E30;border-radius:16px;padding:18px 20px;margin:16px 0}nav a{margin-right:18px}
+footer{margin-top:48px;font-size:14px;color:#A9BDB0}ul{padding-left:20px}</style><script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+try{if(localStorage.getItem('oa_consent')==='granted')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}
+gtag('js',new Date());gtag('config','G-CQS32BLFWT');
+window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-CQS32BLFWT"></script><style>.lg{background:#243E30;border-radius:16px;padding:16px 18px;margin:14px 0}.lg h2{margin:0 0 8px;text-transform:none}.races{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.race b{display:block;font-size:14px;color:#C5F58C;margin-bottom:4px}.race ol{margin:0;padding-left:20px;font-size:15px}.race .s{color:#A9BDB0;font-size:13px}</style><style>
+.calc{background:#243E30;border-radius:16px;padding:18px 20px;margin:16px 0}
+.calc label{display:block;font-weight:700;margin:6px 0 2px}.calc .big{font-size:30px;font-weight:900;color:#C5F58C;letter-spacing:-.5px}
+input[type=range]{width:100%;accent-color:#C5F58C;height:28px}
+.pots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.pots div{background:#10251C;border-radius:12px;padding:10px 12px}.pots small{display:block;color:#A9BDB0;font-size:13px}.pots b{font-size:20px}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08)}th{color:#A9BDB0;font-weight:600;font-size:14px}td.n{text-align:right;font-weight:800}
+.top td{color:#C5F58C}.note{font-size:13px;color:#A9BDB0}
+</style></head><body><main><header><a href="index.html">outdo<span>.</span></a></header>
+<nav style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:-12px 0 24px"><a href="index.html">Home</a><a href="leaders.html">Who's winning</a><a href="prizes.html">Prize calculator</a><a href="rules.html">Prize rules</a><a href="connect.html">Connect a watch</a><a href="walking/">Walking guides</a><a href="ideas.html">Ideas</a><a href="account.html">Sign in</a></nav>
+<h1>What could you win?</h1>
+<p class="muted">There's no cap on Outdo prizes. Every Plus member adds 50p to the monthly pot, so the more people walking, the bigger every prize. Slide to see what each place pays.</p>
+<div class="calc">
+  <label for="tot">Plus members across Outdo</label><div class="big" id="totv"></div>
+  <input type="range" id="tot" min="0" max="1000" step="1" value="500" aria-label="Plus members across Outdo">
+  <label for="lg" style="margin-top:14px">Plus members racing in your league</label><div class="big" id="lgv"></div>
+  <input type="range" id="lg" min="1" max="100" step="1" value="17" aria-label="Share of Plus members in your league">
+  <p class="note" id="lgnote"></p>
+  <div class="pots"><div><small>Monthly prize pot (all leagues)</small><b id="pot"></b></div><div><small>Your league's pot</small><b id="lpot"></b></div><div><small>Each of your 4 races</small><b id="rpot"></b></div></div>
+</div>
+<div class="calc">
+  <h2 style="margin-top:0">What each place pays in one race, every month</h2>
+  <table><thead><tr><th>Place</th><th style="text-align:right">Prize</th></tr></thead><tbody id="ladder"></tbody></table>
+  <p id="all4" style="margin:14px 0 0;font-weight:700"></p>
+</div>
+<p class="note">Examples only, not a promise. Real prizes depend on how many Plus members there are on the 7th of the month and how many race in your league. Each league runs four races a month (most consistent, most improved, 5K improver and challenge champion), and the top 40 in each win. Tied places share their prize. A race needs at least 10 Plus members to pay. Prizes are for Plus members aged 18 or over. <a href="rules.html">Full prize rules</a> · <a href="leaders.html">See who's winning now</a></p>
+<p><a href="index.html#join">Join free at joinoutdo.com</a></p>
+<footer><a href="index.html">Home</a> · <a href="rules.html">Prize rules</a> · <a href="privacy.html">Privacy</a></footer>
+</main>
+<script>(function(){
+var LADDER=[30,13,8,5,4,2.4,2.4,2.4,2.4,2.4,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1].concat(Array(20).fill(0.85));
+var BASE=135,PER=0.5,MIN=50,MAX=50000000;
+var $=function(i){return document.getElementById(i);};
+var gbp=function(p){return p>=1000?'£'+Math.round(p).toLocaleString('en-GB'):'£'+p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});};
+var total=function(){var t=+$('tot').value/1000;return Math.round(MIN*Math.pow(MAX/MIN,t)/(t>0.3?100:1))*(t>0.3?100:1);};
+var ord=function(n){var s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+function draw(){
+  var T=Math.max(MIN,total()),share=+$('lg').value/100,L=Math.max(1,Math.round(T*share));
+  var pot=BASE+PER*T,lpot=pot*L/T,rpot=lpot/4;
+  $('totv').textContent=T.toLocaleString('en-GB');$('lgv').textContent=L.toLocaleString('en-GB');
+  $('lgnote').textContent=Math.round(share*100)+'% of Plus members are in your league. With six leagues, about 17% each is typical.';
+  $('pot').textContent=gbp(pot);$('lpot').textContent=gbp(lpot);$('rpot').textContent=gbp(rpot);
+  var rows=[[1,1],[2,2],[3,3],[4,4],[5,5],[6,10],[11,20],[21,40]],h='';
+  rows.forEach(function(r){var each=rpot*LADDER[r[0]-1]/100;
+    h+='<tr class="'+(r[0]===1?'top':'')+'"><td>'+(r[0]===r[1]?ord(r[0]):ord(r[0])+' to '+ord(r[1])+' (each)')+'</td><td class="n">'+gbp(each)+'</td></tr>';});
+  $('ladder').innerHTML=h;
+  var few=L<10?' (A race needs at least 10 Plus members to pay, so a league this small would pay nothing yet.)':'';
+  $('all4').textContent='Top all four races in your league and that\'s '+gbp(rpot*LADDER[0]/100*4)+' in a month.'+few;
+}
+['tot','lg'].forEach(function(k){$(k).addEventListener('input',draw);});draw();
+})();</script></body></html>
