@@ -197,7 +197,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </section>
 
     <section data-s="racebadges" hidden>
-      <h1>Month-end championships</h1><p class="muted">Done automatically at 05:10 on the 1st of every month for the month just finished (5 hours for late step syncs; the app shows "Finalising last month's results" until then). Everyone keeps their place, 1st to 3rd get a place badge, 4th to 10th a Top 10 badge, prize winners a Prize winner badge, and Free members in prize places are told what Plus would have won. Prizes go straight into winners' wallets as pending (Settings: <b>championship_auto_pay</b>), then the usual 3-day check before they can withdraw. Held prizes can't be withdrawn until you approve them. You still approve every withdrawal in Wise. Nothing is ever paid twice.</p>
+      <h1>Month-end championships</h1><p class="muted">Done automatically at 05:10 on the 1st of every month for the month just finished (5 hours for late step syncs; the app shows "Finalising last month's results" until then). Everyone keeps their place, 1st to 3rd get a place badge, 4th to 10th a Top 10 badge, prize winners a Prize winner badge, and Free members in prize places are told what Plus would have won. Prizes go straight into winners' wallets as pending (Settings: <b>championship_auto_pay</b>) and can be withdrawn as soon as you approve them. You still approve every withdrawal in Wise. Nothing is ever paid twice.</p>
       <div class="card"><div class="row" style="flex-wrap:wrap;gap:10px;align-items:center">
         <label>Month <input type="month" id="rbperiod"></label>
         <button class="btn sec" id="rbsettle">Settle this month now</button><button class="btn" id="rbpay" disabled>Pay prizes into wallets</button><span class="muted" id="rbsum"></span></div>
@@ -205,7 +205,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
         <label>League <select id="rblg"><option value="">All</option><option>foundation</option><option>bronze</option><option>silver</option><option>gold</option><option>platinum</option><option>elite</option></select></label>
         <label>Race <select id="rbrace"><option value="">All</option><option value="consistent">Most consistent</option><option value="improved">Most improved</option><option value="five_k">5K improver</option><option value="challenges">Challenge champion</option></select></label>
         <button class="btn" id="rbapprove">Approve all waiting</button><span class="muted" id="rbrev"></span></div>
-        <p class="muted" style="font-size:13px;margin:8px 0 0">Claude reviews every winner after the 05:10 settle: no sign of cheating = approved, yes or maybe = held (the prize shows as under review in their wallet and can't be withdrawn). You can approve or hold any prize yourself.</p></div>
+        <p class="muted" style="font-size:13px;margin:8px 0 0">At 05:47 Claude looks at every winner and suggests approve (no sign of cheating) or hold (yes or maybe), with a reason, and sends you a push. Only you approve or hold. A prize waits in the member's wallet until you approve it, then it's available to withdraw straight away and they're told. Held prizes show as under review and can't be withdrawn.</p></div>
       <div id="rbpreview"></div>
     </section>
 
@@ -420,6 +420,7 @@ async function racebadges(){
     $('rbrev').textContent=r.waiting+' waiting, '+r.held+' held';
     var tag=function(x){if(!x.prize_pence)return '';var t={waiting:'Waiting',approved:'Approved',held:'<b class="neg">Held</b>'}[x.review]||x.review;
       return t+(x.reviewed_by?' <span class="muted">('+esc(x.reviewed_by)+')</span>':'')+(x.review_note?'<br><span class="muted" style="font-size:12px">'+esc(x.review_note)+'</span>':'')
+        +(x.suggestion?'<br><span style="font-size:12px">Claude suggests <b class="'+(x.suggestion==='hold'?'neg':'')+'">'+(x.suggestion==='hold'?'hold':'approve')+'</b>'+(x.suggestion_note?': '+esc(x.suggestion_note):'')+'</span>':'')
         +'<br>'+(x.review!=='approved'?'<button class="btn" data-pd="approved" data-u="'+x.id+'" data-l="'+x.league+'" data-r="'+x.race_key+'">Approve</button> ':'')
         +(x.review!=='held'?'<button class="btn bad" data-pd="held" data-u="'+x.id+'" data-l="'+x.league+'" data-r="'+x.race_key+'">Hold</button>':'');};
     $('rbpreview').innerHTML=rows.length?'<table><tr><th>League</th><th>Race</th><th>Place</th><th>Member</th><th>Prize</th><th>Wallet</th><th>Review</th></tr>'+rows.map(function(x){
