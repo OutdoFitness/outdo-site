@@ -194,7 +194,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
           <label>Starts <input type="date" id="pdstart"></label>
           <label>Ends <input type="date" id="pdend"></label>
           <label>Pot £ <input type="number" id="pdpot" min="10" step="1" value="200" style="width:90px"></label>
-          <label>Who pays <select id="pdfund"><option value="creator">Creator pays (invoice)</option><option value="outdo">Outdo pays</option></select></label>
+          <label>Who pays <select id="pdfund"><option value="0">Creator pays it all (invoice)</option><option value="50">50/50 with Outdo (invoice half)</option><option value="100">Outdo pays it all</option></select></label>
           <label>Outdo fee % <input type="number" id="pdfee" min="0" max="50" value="10" style="width:70px"></label>
           <input type="email" id="pdinvemail" placeholder="Invoice email (creator)" style="min-width:200px">
           <label>Max people <input type="number" id="pdmax" min="2" value="1000" style="width:90px"></label>
@@ -443,9 +443,9 @@ async function discounts(){
 
 var PP=null;
 function pdSummary(){
-  var pot=Math.round(+$('pdpot').value*100)||0,outdo=$('pdfund').value==='outdo',fee=outdo?0:Math.floor(pot*(+$('pdfee').value||0)/100),mode=$('pdmode').value;
-  $('pdfee').disabled=outdo;$('pdinvemail').hidden=outdo;$('pdplacesbox').hidden=mode!=='places';
-  $('pdsum').textContent=(outdo?'Outdo pays the '+gbp(pot)+' pot: no invoice. ':'Invoice the creator '+gbp(pot+fee)+' ('+gbp(pot)+' prize pot + '+gbp(fee)+' Outdo fee). ')+(mode==='top_equal'?(gbp(Math.floor(pot/Math.max(1,+$('pdtopn').value)))+' each to the top '+$('pdtopn').value+'.'):mode==='beat_creator'?'Shared equally by everyone who beats the creator.':'');
+  var pot=Math.round(+$('pdpot').value*100)||0,sh=+$('pdfund').value||0,mine=Math.round(pot*(100-sh)/100),fee=Math.floor(mine*(+$('pdfee').value||0)/100),mode=$('pdmode').value;
+  $('pdfee').disabled=sh>=100;$('pdinvemail').hidden=sh>=100;$('pdplacesbox').hidden=mode!=='places';
+  $('pdsum').textContent=(sh>=100?'Outdo pays the '+gbp(pot)+' pot: no invoice. ':(sh>0?'Outdo pays '+gbp(pot-mine)+'. ':'')+'Invoice the creator '+gbp(mine+fee)+' ('+gbp(mine)+' of the prize pot + '+gbp(fee)+' Outdo fee). ')+(mode==='top_equal'?(gbp(Math.floor(pot/Math.max(1,+$('pdtopn').value)))+' each to the top '+$('pdtopn').value+'.'):mode==='beat_creator'?'Shared equally by everyone who beats the creator.':'');
   return {pot:pot,places:mode==='places'&&PP?PP.pence():[]};
 }
 async function prizeduels(){
@@ -453,7 +453,7 @@ async function prizeduels(){
   ['pdpot','pdfee','pdmode','pdtopn','pdfund'].forEach(function(i){$(i).oninput=function(){if(i==='pdpot')PP.redraw();pdSummary();};$(i).onchange=$(i).oninput;});pdSummary();
   $('pdsave').onclick=async function(){try{var x=pdSummary();if($('pdmode').value==='places'&&!PP.valid())throw new Error('The prize places need to add up to 100%.');
     var d=await rpc('admin_save_prize_duel',{p:{title:$('pdtitle').value,creator_name:$('pdcreator').value,code:$('pdcode').value,starts_on:$('pdstart').value,ends_on:$('pdend').value,
-      pot_pence:x.pot,fee_pct:+$('pdfee').value,funded_by:$('pdfund').value,invoice_email:$('pdinvemail').value.trim(),max_entrants:+$('pdmax').value,split_mode:$('pdmode').value,places_pence:x.places,top_n:+$('pdtopn').value,creator_user:$('pdcreatoruser').value.trim()}});
+      pot_pence:x.pot,fee_pct:+$('pdfee').value,outdo_share_pct:+$('pdfund').value,invoice_email:$('pdinvemail').value.trim(),max_entrants:+$('pdmax').value,split_mode:$('pdmode').value,places_pence:x.places,top_n:+$('pdtopn').value,creator_user:$('pdcreatoruser').value.trim()}});
     toast('Saved as draft: code '+d.code);prizeduels();}catch(e){fail(e);}};
   var crDraw=function(list){$('crlist').innerHTML=(list||[]).length?'<table><tr><th>Creator</th><th>Email</th><th>Since</th><th></th></tr>'+list.map(function(c){return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.email)+'</td><td>'+day(c.added_at)+'</td><td><button class="btn bad" data-crdel="'+esc(c.email)+'">Remove</button></td></tr>';}).join('')+'</table>':'<p class="muted">No creators yet.</p>';};
   crDraw(await rpc('admin_creators'));
@@ -462,7 +462,7 @@ async function prizeduels(){
   var l=await rpc('admin_prize_duels');
   $('pdlist').innerHTML=l.length?'<table><tr><th>Prize duel</th><th>Code</th><th>Dates</th><th>Pot</th><th>Invoice</th><th>People</th><th>Status</th><th></th></tr>'+l.map(function(d){
     return '<tr><td>'+esc(d.title)+'<br><span class="muted">'+esc(d.creator_name)+' · '+esc(d.split_mode)+'</span>'+(d.note?'<br><span class="muted">'+esc(d.note)+'</span>':'')+'</td><td>'+esc(d.code)+'</td><td>'+day(d.starts_on)+' to '+day(d.ends_on)+'</td><td>'+gbp(d.pot_pence)+'</td><td>'+gbp(d.invoice_pence)+'</td><td>'+d.entrants+'</td><td>'+esc(d.status)+'</td><td>'+
-      (d.funded_by==='creator'?'<a class="btn sec" href="invoice.html?id='+d.id+'" target="_blank" rel="noopener">Invoice PD-'+(d.invoice_no||'')+'</a> ':'<span class="muted">Outdo pays</span> ')+(d.status==='draft'?'<button class="btn" data-pdfund="'+d.id+'">Money received: open it</button> ':'')+(d.status==='draft'||d.status==='funded'?'<button class="btn bad" data-pdcancel="'+d.id+'">Cancel</button>':'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">No prize duels yet.</p>';
+      (d.outdo_share_pct>0&&d.outdo_share_pct<100?'<span class="muted">50/50</span> ':'')+(d.funded_by==='creator'?'<a class="btn sec" href="invoice.html?id='+d.id+'" target="_blank" rel="noopener">Invoice PD-'+(d.invoice_no||'')+'</a> ':'<span class="muted">Outdo pays</span> ')+(d.status==='draft'?'<button class="btn" data-pdfund="'+d.id+'">Money received: open it</button> ':'')+(d.status==='draft'||d.status==='funded'?'<button class="btn bad" data-pdcancel="'+d.id+'">Cancel</button>':'')+'</td></tr>';}).join('')+'</table>':'<p class="muted">No prize duels yet.</p>';
 }
 // ---------- race badges
 var RACES={consistent:'Most consistent',improved:'Most improved','5k':'5K improver',challenges:'Challenge champion'};

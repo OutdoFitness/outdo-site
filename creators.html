@@ -28,7 +28,8 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
 <label>Starts<input type="date" id="s"></label><label>Ends (up to 30 days later)<input type="date" id="e"></label>
 <label>Prize pot (£)<input type="number" id="pot" min="10" max="10000" value="250"></label>
 <label>Most people who can join<input type="number" id="max" min="2" max="10000" value="1000"></label>
-<label>Invoice email<input type="email" id="ie" placeholder="Where to send the invoice"></label></div>
+<label>Invoice email<input type="email" id="ie" placeholder="Where to send the invoice"></label>
+<label>Who puts up the prize pot<select id="sh"><option value="0">I pay it all</option><option value="50">50/50 with Outdo</option><option value="100">Ask Outdo to pay it all</option></select></label></div>
 <h2>Who wins</h2><div id="places"></div>
 <div class="card" style="background:#10251C"><p style="margin:0" id="sum"></p></div>
 <p><button id="save">Save and get my invoice</button></p><p class="err" id="err"></p></div>
@@ -40,7 +41,9 @@ window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
 const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const gbp=p=>'£'+(p/100).toFixed(2);
 let FEE=10,PP=null;const potP=()=>Math.round((+$('pot').value||0)*100);
-function sum(){const pot=potP(),fee=Math.floor(pot*FEE/100);$('sum').innerHTML='Your invoice: <b>'+gbp(pot+fee)+'</b> ('+gbp(pot)+' prize pot, all paid to the winners, plus '+gbp(fee)+' Outdo fee for running it). The duel opens once it is paid.';}
+function sum(){const pot=potP(),sh=+$('sh').value,mine=Math.round(pot*(100-sh)/100),fee=Math.floor(mine*FEE/100);
+  $('sum').innerHTML=sh>=100?'You\'re asking Outdo to fund the whole '+gbp(pot)+' pot. We\'ll be in touch to agree it; the duel opens once we\'ve said yes.'
+    :'Your invoice: <b>'+gbp(mine+fee)+'</b> ('+gbp(mine)+' of the prize pot'+(sh>0?', with Outdo putting up the other '+gbp(pot-mine):'')+', plus '+gbp(fee)+' Outdo fee for running it). Every penny of the pot goes to the winners. The duel opens once it is paid'+(sh>0?' and we\'ve agreed the 50/50':'')+'.';}
 async function load(){
   const {data:s}=await sb.auth.getSession();['signin','nope','app'].forEach(i=>$(i).hidden=true);
   if(!s.session){$('signin').hidden=false;return;}
@@ -51,13 +54,13 @@ async function load(){
   const st={draft:'Waiting for payment',funded:'Open',settled:'Finished',cancelled:'Cancelled'};
   $('list').innerHTML=me.duels.length?'<table><tr><th>Duel</th><th>Code</th><th>Dates</th><th>Pot</th><th>Joined</th><th>Status</th><th></th></tr>'+me.duels.map(d=>'<tr><td>'+esc(d.title)+'</td><td>'+esc(d.code)+'</td><td>'+d.starts_on+' to '+d.ends_on+'</td><td>'+gbp(d.pot_pence)+'</td><td>'+d.entrants+'</td><td>'+(st[d.status]||d.status)+'</td><td>'+(d.funded_by==='creator'?'<a href="invoice.html?id='+d.id+'" target="_blank" rel="noopener">Invoice</a>':'')+'</td></tr>').join('')+'</table>':'<p class="muted" style="margin:0">None yet. Set one up above.</p>';
 }
-$('pot').oninput=()=>{PP&&PP.redraw();sum();};
+$('pot').oninput=()=>{PP&&PP.redraw();sum();};$('sh').onchange=sum;
 $('bin').onclick=async()=>{$('inerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)$('inerr').textContent=error.message;else load();};
 $('bout1').onclick=$('bout2').onclick=async()=>{await sb.auth.signOut();load();};
 $('save').onclick=async()=>{$('err').textContent='';
   if(!PP.valid()){$('err').textContent='The prize places need to add up to 100%.';return;}
-  const {data,error}=await sb.rpc('creator_save_prize_duel',{p:{title:$('t').value.trim(),code:$('c').value.trim(),starts_on:$('s').value,ends_on:$('e').value,pot_pence:potP(),split_mode:'places',places_pence:PP.pence(),max_entrants:+$('max').value,invoice_email:$('ie').value.trim()}});
+  const {data,error}=await sb.rpc('creator_save_prize_duel',{p:{title:$('t').value.trim(),code:$('c').value.trim(),starts_on:$('s').value,ends_on:$('e').value,pot_pence:potP(),split_mode:'places',places_pence:PP.pence(),max_entrants:+$('max').value,invoice_email:$('ie').value.trim(),outdo_share_pct:+$('sh').value}});
   if(error){$('err').textContent=error.message;return;}
-  window.open('invoice.html?id='+data.id,'_blank');$('t').value='';$('c').value='';load();};
+  if(data.funded_by==='creator')window.open('invoice.html?id='+data.id,'_blank');$('t').value='';$('c').value='';load();};
 load();
 </script></body></html>

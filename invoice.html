@@ -26,8 +26,8 @@ const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',m
   <div style="text-align:right"><h1>Pro-forma invoice</h1><p style="margin:6px 0 0"><b>${esc(v.number)}</b></p><p class="muted" style="margin:0">Issued ${day(v.date)}</p><p class="muted" style="margin:0">Due by ${day(v.due)}</p></div></div>
   <div style="margin-top:28px"><p class="muted" style="margin:0">Bill to</p><p style="margin:2px 0 0"><b>${esc(v.to_name)}</b><br>${esc(v.to_email||'')}</p></div>
   <table><tr><th>Description</th><th class="r">Amount</th></tr>
-  <tr><td>Prize pot: <b>${esc(v.title)}</b> (Outdo prize duel, code ${esc(v.code)}, ${day(v.starts_on)} to ${day(v.ends_on)}). Paid out in full to the winners.</td><td class="r">${gbp(v.pot)}</td></tr>
-  <tr><td>Outdo fee (${v.fee_pct}% of the prize pot): setting up, running and verifying the duel, and paying the winners.</td><td class="r">${gbp(v.fee)}</td></tr>
+  <tr><td>Prize pot: <b>${esc(v.title)}</b> (Outdo prize duel, code ${esc(v.code)}, ${day(v.starts_on)} to ${day(v.ends_on)}), ${gbp(v.pot)} in total, paid out in full to the winners.${v.outdo_pays>0?` Outdo is putting up ${gbp(v.outdo_pays)} (${v.outdo_share_pct}%); your share:`:''}</td><td class="r">${gbp(v.creator_pays)}</td></tr>
+  <tr><td>Outdo fee (${v.fee_pct}% of your share of the prize pot): setting up, running and verifying the duel, and paying the winners.</td><td class="r">${gbp(v.fee)}</td></tr>
   <tr class="total"><td>Total to pay</td><td class="r">${gbp(v.total)}</td></tr></table>
   <p>This is a pro-forma invoice. The prize duel opens to members once payment has cleared. Please use <b>${esc(v.number)}</b> as the payment reference.</p>
   ${v.pay?`<div class="box"><b>How to pay</b>\n${esc(v.pay)}</div>`:'<div class="box"><b>How to pay</b>\nWe\'ll send payment details separately.</div>'}
