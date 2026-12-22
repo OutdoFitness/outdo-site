@@ -143,7 +143,7 @@ $('f-up').onsubmit=async e=>{e.preventDefault();
  if(!$('uok').checked)return say('m-up','Tick the box to confirm you’re 18 or over.');
  const chk=await sb.rpc('age_check',{p_email:email,p_dob:dob}).then(r=>r.data,()=>null);
  if(chk==='mismatch')return say('m-up','This email has already been used with a different date of birth. If that was a mistake, email hello@joinoutdo.com.');
- if(chk==='under13')return say('m-up','Sorry, you need to be 13 or over to use Outdo. Nothing has been saved.');
+ if(chk==='under13')return say('m-up','Sorry, Outdo is for adults (18 or over). Nothing has been saved.');
  const teen=age<18;
  let region=null;
  if(country==='GB'){const r=$('ur').value.trim();if(r){const all=Object.values(REG.uk).flat();const hit=all.find(x=>x.toLowerCase()===r.toLowerCase());if(!hit)return say('m-up','Pick your county from the list, or leave it blank for now.');region=hit;}}
