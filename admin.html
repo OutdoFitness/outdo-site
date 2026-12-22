@@ -143,7 +143,24 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </section>
 
     <section data-s="finance" hidden>
-      <h1>Finance</h1><p class="muted" id="fmonth"></p>
+      <h1>Finance</h1>
+      <div class="row" style="gap:8px;margin:0 0 12px"><button class="btn" id="fvmonth">This month</button><button class="btn sec" id="fvyear">Full year projection</button></div>
+      <div id="fyearview" hidden>
+        <p class="muted" id="fyintro"></p>
+        <div class="card"><div class="row" style="flex-wrap:wrap;gap:12px;align-items:flex-end">
+          <label>Plus members now<br><input type="number" id="fy_plus" min="0" style="width:110px"></label>
+          <label>Growth a month %<br><input type="number" id="fy_growth" value="15" step="1" style="width:90px"></label>
+          <label>Revenue per Plus member, after fees £<br><input type="number" id="fy_rev" value="8.49" step="0.01" style="width:110px"></label>
+          <label>Cashback per Plus member £<br><input type="number" id="fy_cb" step="0.01" style="width:100px"></label>
+          <label>Challenges per Plus member £<br><input type="number" id="fy_ch" step="0.01" style="width:100px"></label>
+          <label>Duel bonuses per Plus member £<br><input type="number" id="fy_du" step="0.01" style="width:100px"></label>
+          <label>Running costs a month £<br><input type="number" id="fy_cost" step="0.01" style="width:110px"></label>
+        </div><p class="muted" style="font-size:13px;margin:8px 0 0" id="fybasis"></p></div>
+        <div class="grid" id="fytiles"></div>
+        <div id="fytable"></div>
+      </div>
+      <div id="fmonthview">
+      <p class="muted" id="fmonth"></p>
       <div class="grid" id="ftiles"></div>
       <div class="two">
         <div><h2>This month: profit and loss</h2><div id="fpl"></div></div>
@@ -155,6 +172,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <div id="ftiers"></div>
       <h2>How this is worked out</h2>
       <p class="muted" style="font-size:14px">Revenue is every live paid subscription at its monthly value, less store or card fees (and VAT once registered). Cashback so far comes from members' synced steps this month, whether or not it has banked yet. The projection adds each Plus member's average daily cashback over the last 14 days for the days left, up to the 28-day limit and the £4 cap. Challenges add live picks weighted by how far through they are. Duels are projected at this month's pace. Prize money is set aside at the rate in Settings. Running costs come from the Costs page.</p>
+      </div>
     </section>
 
     <section data-s="discounts" hidden>
@@ -329,8 +347,50 @@ async function sales(){
 }
 
 var TIER={very_easy:'Very easy',easy:'Easy',medium:'Medium',hard:'Hard',very_hard:'Very hard',extreme:'Extreme'};
+var FY=null;
+async function financeYear(f){
+  var hist=[],costs=[];
+  try{hist=await rpc('admin_reward_history',{p_months:3})||[];}catch(e){}
+  try{costs=await rpc('admin_costs')||[];}catch(e){}
+  var n=f.plus_members||0,j=f.projected;
+  // Reward rates per Plus member: the last 2 months (finished months from the books, this month projected).
+  var rates=[];
+  hist.filter(function(h){return h.complete&&h.plus_members>0&&(h.cashback_pence+h.challenges_pence+h.duels_pence)>0;}).slice(-1).forEach(function(h){
+    rates.push({label:new Date(h.month).toLocaleDateString('en-GB',{month:'long'}),cb:h.cashback_pence/h.plus_members,ch:h.challenges_pence/h.plus_members,du:h.duels_pence/h.plus_members});});
+  if(n>0)rates.push({label:new Date(f.month).toLocaleDateString('en-GB',{month:'long'})+' (projected)',cb:j.cashback_pence/n,ch:j.challenges_pence/n,du:j.duel_pence/n});
+  var avg=function(k){return rates.length?rates.reduce(function(t,r){return t+r[k];},0)/rates.length:0;};
+  var rec=costs.filter(function(c){return c.recurring;}).reduce(function(t,c){return t+c.pence;},0);
+  if(!FY){$('fy_plus').value=n;$('fy_cb').value=(avg('cb')/100).toFixed(2);$('fy_ch').value=(avg('ch')/100).toFixed(2);$('fy_du').value=(avg('du')/100).toFixed(2);$('fy_cost').value=(rec/100).toFixed(2);FY=1;}
+  $('fybasis').textContent='Reward rates are the average per Plus member over '+(rates.map(function(r){return r.label;}).join(' and ')||'no data yet')
+    +'. Prize pot each month is £135 plus 50p per Plus member (the prize rules). Running costs are your monthly subscriptions in Costs ('+gbp(rec)+'). Change any number to see a different year.';
+  var draw=function(){
+    var plus=+$('fy_plus').value||0,g=(+$('fy_growth').value||0)/100,rev=Math.round((+$('fy_rev').value||0)*100),
+        cb=Math.round((+$('fy_cb').value||0)*100),ch=Math.round((+$('fy_ch').value||0)*100),du=Math.round((+$('fy_du').value||0)*100),cost=Math.round((+$('fy_cost').value||0)*100);
+    var start=new Date(f.month);start.setMonth(start.getMonth()+1);
+    $('fyintro').textContent='Projection for '+start.toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' to the following '+new Date(start.getFullYear(),start.getMonth()+11,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})+', starting from today\'s members and real reward rates.';
+    var rows=[],cum=0,T={m:0,r:0,cb:0,ch:0,du:0,pz:0,gp:0,c:0,np:0},be=null,m=plus;
+    for(var i=0;i<12;i++){
+      m=i===0?plus*(1+g):m*(1+g);var M=Math.round(m),d=new Date(start.getFullYear(),start.getMonth()+i,1);
+      var R=M*rev,CB=M*cb,CH=M*ch,DU=M*du,PZ=13500+50*M,GP=R-CB-CH-DU-PZ,NP=GP-cost;cum+=NP;
+      if(be===null&&NP>=0)be=d;
+      T.r+=R;T.cb+=CB;T.ch+=CH;T.du+=DU;T.pz+=PZ;T.gp+=GP;T.c+=cost;T.np+=NP;
+      rows.push('<tr><td>'+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'</td><td class="n">'+M.toLocaleString('en-GB')+'</td><td class="n">'+gbp(R)+'</td><td class="n">−'+gbp(CB+CH+DU)+'</td><td class="n">−'+gbp(PZ)+'</td><td class="n"><span class="'+cls(GP)+'">'+gbp(GP)+'</span></td><td class="n">−'+gbp(cost)+'</td><td class="n"><b class="'+cls(NP)+'">'+gbp(NP)+'</b></td><td class="n"><span class="'+cls(cum)+'">'+gbp(cum)+'</span></td></tr>');
+    }
+    var perM=rev-cb-ch-du-50,beN=perM>0?Math.ceil((13500+cost)/perM):null;
+    $('fytiles').innerHTML=[['Plus members in 12 months',Math.round(m).toLocaleString('en-GB'),'from '+plus.toLocaleString('en-GB')+' now'],
+      ['Revenue for the year',gbp(T.r),'after store fees'],['Gross profit',gbp(T.gp),pct(T.gp,T.r)+' after rewards and prizes'],
+      ['Net profit',gbp(T.np),'after running costs'],['Break-even',beN?beN.toLocaleString('en-GB')+' Plus':'never at these rates',be?'reached '+be.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'not within 12 months']]
+      .map(function(x){return '<div class="tile"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>';}).join('');
+    $('fytable').innerHTML='<table class="pl"><tr><th>Month</th><th class="n">Plus</th><th class="n">Revenue</th><th class="n">Cashback, challenges, duels</th><th class="n">Prize pot</th><th class="n">Gross profit</th><th class="n">Running costs</th><th class="n">Net profit</th><th class="n">Running total</th></tr>'+rows.join('')
+      +'<tr class="tot"><td>Year</td><td></td><td class="n">'+gbp(T.r)+'</td><td class="n">−'+gbp(T.cb+T.ch+T.du)+'</td><td class="n">−'+gbp(T.pz)+'</td><td class="n">'+gbp(T.gp)+'</td><td class="n">−'+gbp(T.c)+'</td><td class="n">'+gbp(T.np)+'</td><td></td></tr></table>';
+  };
+  ['fy_plus','fy_growth','fy_rev','fy_cb','fy_ch','fy_du','fy_cost'].forEach(function(k){$(k).oninput=draw;});
+  draw();
+}
 async function finance(){
   var f=await rpc('admin_finance'),p=pl(f);
+  var view=function(y){$('fyearview').hidden=!y;$('fmonthview').hidden=y;$('fvyear').className='btn'+(y?'':' sec');$('fvmonth').className='btn'+(y?' sec':'');if(y)financeYear(f).catch(fail);};
+  $('fvmonth').onclick=function(){view(false);};$('fvyear').onclick=function(){view(true);};
   var m=new Date(f.month).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   $('fmonth').textContent=m+': day '+f.days_gone+' of '+f.days_in_month+'. Figures update live as members walk.';
   $('ftiles').innerHTML=[['Plus members',f.plus_members,f.paying_members+' paying · '+f.gifted_members+' gifted'],
