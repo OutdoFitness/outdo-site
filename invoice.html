@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pro-forma invoice | Outdo</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#EEF1EC;font:15px/1.5 Arial,Helvetica,sans-serif;color:#10251C}
+.page{max-width:760px;margin:24px auto;background:#fff;padding:40px 44px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+h1{font-size:26px;margin:0}.logo{font-weight:900;font-size:26px;letter-spacing:-.5px}.logo span{color:#3E7A1E}
+.row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}.muted{color:#5B6F62}
+table{width:100%;border-collapse:collapse;margin:24px 0}td,th{padding:10px 8px;border-bottom:1px solid #DDE4DA;text-align:left}td.r,th.r{text-align:right}
+.total td{font-weight:700;font-size:17px;border-bottom:2px solid #10251C}.box{background:#F4F7F2;border-radius:10px;padding:14px 16px;margin-top:18px;white-space:pre-line}
+.bar{max-width:760px;margin:16px auto 0;display:flex;gap:10px}.bar button{background:#10251C;color:#C5F58C;border:0;border-radius:999px;padding:10px 18px;font:700 15px Arial;cursor:pointer}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none;border-radius:0}.bar{display:none}}</style></head>
+<body><div class="bar"><button onclick="window.print()">Print or save as PDF</button></div>
+<div class="page" id="inv"><p class="muted">Loading invoice...</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gbp=p=>'£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+(async()=>{
+  const id=new URLSearchParams(location.search).get('id');const el=document.getElementById('inv');
+  const {data:s}=await sb.auth.getSession();
+  if(!s.session){el.innerHTML='<p>Please <a href="creators.html">sign in</a> first, then open the invoice again.</p>';return;}
+  const {data:v,error}=await sb.rpc('prize_duel_invoice',{p_id:id});
+  if(error){el.innerHTML='<p>'+esc(error.message)+'</p>';return;}
+  el.innerHTML=`<div class="row"><div><div class="logo">outdo<span>.</span></div><p class="muted" style="margin:6px 0 0">${esc(v.from)}</p><p class="muted" style="margin:0">joinoutdo.com · support@joinoutdo.com</p></div>
+  <div style="text-align:right"><h1>Pro-forma invoice</h1><p style="margin:6px 0 0"><b>${esc(v.number)}</b></p><p class="muted" style="margin:0">Issued ${day(v.date)}</p><p class="muted" style="margin:0">Due by ${day(v.due)}</p></div></div>
+  <div style="margin-top:28px"><p class="muted" style="margin:0">Bill to</p><p style="margin:2px 0 0"><b>${esc(v.to_name)}</b><br>${esc(v.to_email||'')}</p></div>
+  <table><tr><th>Description</th><th class="r">Amount</th></tr>
+  <tr><td>Prize pot: <b>${esc(v.title)}</b> (Outdo prize duel, code ${esc(v.code)}, ${day(v.starts_on)} to ${day(v.ends_on)}). Paid out in full to the winners.</td><td class="r">${gbp(v.pot)}</td></tr>
+  <tr><td>Outdo fee (${v.fee_pct}% of the prize pot): setting up, running and verifying the duel, and paying the winners.</td><td class="r">${gbp(v.fee)}</td></tr>
+  <tr class="total"><td>Total to pay</td><td class="r">${gbp(v.total)}</td></tr></table>
+  <p>This is a pro-forma invoice. The prize duel opens to members once payment has cleared. Please use <b>${esc(v.number)}</b> as the payment reference.</p>
+  ${v.pay?`<div class="box"><b>How to pay</b>\n${esc(v.pay)}</div>`:'<div class="box"><b>How to pay</b>\nWe\'ll send payment details separately.</div>'}
+  <p class="muted" style="margin-top:22px;font-size:13px">Not VAT registered, so no VAT is charged. If the duel is cancelled before it starts, the full amount is refunded. A final invoice is issued once payment is received.</p>
+  ${v.status!=='draft'?`<p><b>Status: ${v.status==='funded'?'Paid':esc(v.status)}</b></p>`:''}`;
+  document.title=v.number+' | Outdo pro-forma invoice';
+})();
+</script></body></html>

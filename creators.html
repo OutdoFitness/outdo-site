@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creator prize duels | Outdo</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.png"><style>*{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}a{color:#C5F58C}
+header{display:flex;align-items:center;gap:10px;margin-bottom:28px}header a{text-decoration:none;color:#F4F1EA;font-weight:900;font-size:26px;letter-spacing:-.5px}
+header span{color:#C5F58C}h1{font-size:34px;line-height:1.15;margin:0 0 8px}h2{font-size:18px;margin:28px 0 6px;color:#C5F58C}
+.muted{color:#A9BDB0}.card{background:#243E30;border-radius:16px;padding:18px 20px;margin:16px 0}nav a{margin-right:18px}
+footer{margin-top:48px;font-size:14px;color:#A9BDB0}ul{padding-left:20px}label{font-size:14px;color:#A9BDB0;display:block}input,select{width:100%;margin-top:4px;background:#10251C;color:#F4F1EA;border:1px solid #35553F;border-radius:10px;padding:10px 12px;font:inherit}
+.pp-rows input,.pp-n{width:auto!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+button{background:#C5F58C;color:#10251C;border:0;border-radius:999px;padding:11px 20px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}button.sec{background:transparent;color:#C5F58C;border:1px solid #C5F58C}
+.err{color:#FFB4A8}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid #35553F;text-align:left}</style><script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+try{if(localStorage.getItem('oa_consent')==='granted')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}
+gtag('js',new Date());gtag('config','G-CQS32BLFWT');
+window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-CQS32BLFWT"></script></head>
+<body><main><header><a href="index.html">outdo<span>.</span></a></header>
+<h1>Creator prize duels</h1>
+<p class="muted">Set up a prize duel for your followers. They join with your code in the Outdo app, walk for up to 30 days, and the top walkers share your prize pot. Outdo checks the steps and pays the winners.</p>
+<div id="signin" class="card" hidden><h2 style="margin-top:0">Sign in</h2><p class="muted">Use the email and password for your Outdo account.</p>
+<div class="grid"><label>Email<input type="email" id="em" autocomplete="username"></label><label>Password<input type="password" id="pw" autocomplete="current-password"></label></div>
+<p><button id="bin">Sign in</button></p><p class="err" id="inerr"></p></div>
+<div id="nope" class="card" hidden><p>Your account isn't set up for prize duels yet. Email <a href="mailto:hello@joinoutdo.com?subject=Creator%20prize%20duels">hello@joinoutdo.com</a> and we'll get you started.</p><p><button class="sec" id="bout1">Sign out</button></p></div>
+<div id="app" hidden>
+<div class="card"><h2 style="margin-top:0">New prize duel</h2>
+<div class="grid"><label>Title<input id="t" maxlength="80" placeholder="e.g. Walk with the Fore Bros"></label>
+<label>Join code<input id="c" maxlength="12" placeholder="e.g. FOREBROS (leave blank for a random one)"></label>
+<label>Starts<input type="date" id="s"></label><label>Ends (up to 30 days later)<input type="date" id="e"></label>
+<label>Prize pot (£)<input type="number" id="pot" min="10" max="10000" value="250"></label>
+<label>Most people who can join<input type="number" id="max" min="2" max="10000" value="1000"></label>
+<label>Invoice email<input type="email" id="ie" placeholder="Where to send the invoice"></label></div>
+<h2>Who wins</h2><div id="places"></div>
+<div class="card" style="background:#10251C"><p style="margin:0" id="sum"></p></div>
+<p><button id="save">Save and get my invoice</button></p><p class="err" id="err"></p></div>
+<h2>Your prize duels</h2><div id="list" class="card"></div>
+<p><button class="sec" id="bout2">Sign out</button></p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="places.js"></script>
+<script>
+const sb=supabase.createClient('https://ydwwwpbbpuquylmpewok.supabase.co','sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4');const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const gbp=p=>'£'+(p/100).toFixed(2);
+let FEE=10,PP=null;const potP=()=>Math.round((+$('pot').value||0)*100);
+function sum(){const pot=potP(),fee=Math.floor(pot*FEE/100);$('sum').innerHTML='Your invoice: <b>'+gbp(pot+fee)+'</b> ('+gbp(pot)+' prize pot, all paid to the winners, plus '+gbp(fee)+' Outdo fee for running it). The duel opens once it is paid.';}
+async function load(){
+  const {data:s}=await sb.auth.getSession();['signin','nope','app'].forEach(i=>$(i).hidden=true);
+  if(!s.session){$('signin').hidden=false;return;}
+  const {data:me,error}=await sb.rpc('creator_me');if(error||!me.creator){$('nope').hidden=false;return;}
+  FEE=me.fee_pct;$('app').hidden=false;$('ie').value=$('ie').value||s.session.user.email;
+  if(!PP){PP=PrizePlaces($('places'),potP,sum);const d=new Date();d.setDate(d.getDate()+7);$('s').value=d.toISOString().slice(0,10);d.setDate(d.getDate()+6);$('e').value=d.toISOString().slice(0,10);}
+  sum();
+  const st={draft:'Waiting for payment',funded:'Open',settled:'Finished',cancelled:'Cancelled'};
+  $('list').innerHTML=me.duels.length?'<table><tr><th>Duel</th><th>Code</th><th>Dates</th><th>Pot</th><th>Joined</th><th>Status</th><th></th></tr>'+me.duels.map(d=>'<tr><td>'+esc(d.title)+'</td><td>'+esc(d.code)+'</td><td>'+d.starts_on+' to '+d.ends_on+'</td><td>'+gbp(d.pot_pence)+'</td><td>'+d.entrants+'</td><td>'+(st[d.status]||d.status)+'</td><td>'+(d.funded_by==='creator'?'<a href="invoice.html?id='+d.id+'" target="_blank" rel="noopener">Invoice</a>':'')+'</td></tr>').join('')+'</table>':'<p class="muted" style="margin:0">None yet. Set one up above.</p>';
+}
+$('pot').oninput=()=>{PP&&PP.redraw();sum();};
+$('bin').onclick=async()=>{$('inerr').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)$('inerr').textContent=error.message;else load();};
+$('bout1').onclick=$('bout2').onclick=async()=>{await sb.auth.signOut();load();};
+$('save').onclick=async()=>{$('err').textContent='';
+  if(!PP.valid()){$('err').textContent='The prize places need to add up to 100%.';return;}
+  const {data,error}=await sb.rpc('creator_save_prize_duel',{p:{title:$('t').value.trim(),code:$('c').value.trim(),starts_on:$('s').value,ends_on:$('e').value,pot_pence:potP(),split_mode:'places',places_pence:PP.pence(),max_entrants:+$('max').value,invoice_email:$('ie').value.trim()}});
+  if(error){$('err').textContent=error.message;return;}
+  window.open('invoice.html?id='+data.id,'_blank');$('t').value='';$('c').value='';load();};
+load();
+</script></body></html>
