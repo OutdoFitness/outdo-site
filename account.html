@@ -266,6 +266,16 @@ async function plan(plus){
  }
  if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?99.99:109.99):sub.plan==='pair'?17.99:9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':sub.plan==='pair'?'for 2':'monthly')}]});}
  if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
+ // Just paid but the subscription hasn't arrived from Stripe yet: don't show the plans again (Jared, 23 Dec).
+ if(q==='welcome'&&!plus){
+  const n=+(sessionStorage.getItem('oa_wait')||0);sessionStorage.setItem('oa_wait',String(n+1));
+  $('planbody').innerHTML=n<15
+   ?'<h3>Setting up your Plus…</h3><p style="margin:8px 0 0">Thanks for joining. Your payment has gone through and Plus switches on in a few seconds. This page updates by itself.</p>'
+   :'<h3>Your payment has gone through</h3><p style="margin:8px 0 0">Plus is taking a little longer than usual to switch on. It will appear here and in the app shortly. If it hasn’t within 10 minutes, email support@joinoutdo.com and we’ll sort it straight away.</p>';
+  if(n<15)setTimeout(load,4000);
+  return;
+ }
+ if(q==='welcome'&&plus)sessionStorage.removeItem('oa_wait');
  if(q==='cancelled'&&!plus)h='<p style="font-weight:800;margin:0 0 10px">No payment taken. You can go Plus whenever you’re ready.</p>'+h;
  if(!plus&&!offer){const {data:f}=await sb.rpc('my_founding');
   if(f&&f.eligible)h=h.replace('<b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month instead of £9.99','<b>£99.99 a year for life</b>Founding member price, website only: £8.33 a month. '+f.left+' of 500 places left');}
