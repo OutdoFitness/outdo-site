@@ -522,6 +522,23 @@ $('cadd').onclick=async function(){
 };
 
 var FIN={vat_registered:['VAT registered','bool'],play_fee_pct:['Google Play fee %','num'],apple_fee_pct:['App Store fee %','num'],stripe_fee_pct:['Stripe fee %','num'],stripe_fee_fixed_pence:['Stripe fixed fee (pence)','num'],prize_accrual_pence_per_plus:['Prize pot per Plus member a month (pence)','num']};
+// Website Plus refund calculator (terms 23 Dec): within 14 days of buying, refund the unused days; Stripe's fee is never deducted.
+function refundCalc(m){
+  var w=(m.subscriptions||[]).find(function(s){return s.store==='web'&&s.price_pence>0;});
+  if(!w)return '';
+  var D=86400000,today=new Date(new Date().toISOString().slice(0,10)),st=new Date(String(w.start).slice(0,10)),en=new Date(String(w.end).slice(0,10));
+  var days=Math.max(1,Math.round((en-st)/D)),used=Math.min(days,Math.max(0,Math.round((today-st)/D))),unused=days-used;
+  var since=m.plus_since?new Date(String(m.plus_since).slice(0,10)):st,sinceDays=Math.round((today-since)/D);
+  var first=Math.abs(st-since)<=3*D,within=sinceDays<=14&&first;
+  var refund=Math.floor(w.price_pence*unused/days);
+  var verdict=within?'<b style="color:#C5F58C">Within the 14-day right to cancel: refund '+gbp(refund)+'</b>'
+    :(first?'<b>Over 14 days since they bought Plus: no refund due.</b> Cancel it and Plus runs to '+day(w.end)+'.'
+      :'<b>This is a renewal, not their first payment: no refund due</b> (yearly renewals get 14 days once the new rules start).');
+  return '<h2>Refund calculator (website Plus)</h2><div class="card" style="font-size:14px;line-height:1.6">'
+    +'Paid '+gbp(w.price_pence)+' for '+day(w.start)+' to '+day(w.end)+' ('+days+' days). Plus since '+day(m.plus_since||w.start)+' ('+sinceDays+' days ago).<br>'
+    +'Used '+used+' days, '+unused+' unused, so the unused part is '+gbp(refund)+'.<br>'+verdict
+    +'<br><span class="muted">Refund it in Stripe: Payments, open their payment, Refund, enter the amount. Don\'t take Stripe\'s fee off the refund. Cashback they have withdrawn stays theirs.</span></div>';
+}
 async function settings(){
   var s=await rpc('admin_settings');
   var f=(s.settings.find(function(x){return x.key==='finance';})||{}).value||{};
@@ -578,6 +595,7 @@ async function openMember(id){
     +'<div class="card"><div class="row"><select id="gm">'+[1,2,3,6,12,24].map(function(n){return '<option value="'+n+'">'+n+' month'+(n>1?'s':'')+'</option>';}).join('')+'</select><input type="text" id="gn" placeholder="Reason, e.g. Dad" style="flex:1;min-width:140px"><button class="btn" id="ggo">'+(gift?'Replace gift':'Gift Plus')+'</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Free Plus with full cashback and challenges. It ends by itself and they go back to their own plan.</p></div>'
     +'<h2>Private note</h2><textarea id="note" maxlength="1000" placeholder="Only admins see this">'+esc(m.note||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn sec" id="nsave">Save note</button></div>'
     +'<h2>Subscriptions</h2>'+((m.subscriptions||[]).length?'<table><tr><th>Store</th><th>Status</th><th>Price</th><th>Ends</th></tr>'+m.subscriptions.map(function(s){return '<tr><td>'+esc(STORE[s.store]||s.store)+'</td><td>'+esc(s.status)+(s.cancelling?' (cancelling)':'')+'</td><td>'+gbp(s.price_pence)+'</td><td>'+day(s.end)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
+    +refundCalc(m)
     +'<h2>Challenges</h2>'+((m.challenges||[]).length?'<table><tr><th>Level</th><th>Status</th><th>Progress</th><th>Paid</th></tr>'+m.challenges.map(function(c){return '<tr><td>'+esc(TIER[c.tier]||c.tier)+'</td><td>'+esc(c.status)+'</td><td>'+c.done+' of '+c.sessions+'</td><td>'+gbp(c.paid_pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>')
     +'<h2>Rewards history</h2>'+((m.ledger||[]).length?'<table><tr><th>Date</th><th>Type</th><th>Status</th><th>Amount</th></tr>'+m.ledger.map(function(l){return '<tr><td>'+day(l.at)+'</td><td>'+esc(l.type)+(l.reason?'<br><span class="muted">'+esc(l.reason)+'</span>':'')+'</td><td>'+esc(l.status)+'</td><td class="'+(l.pence<0?'neg':'pos')+'">'+gbp(l.pence)+'</td></tr>';}).join('')+'</table>':'<p class="muted">None.</p>');
   d.insertAdjacentHTML('beforeend',
