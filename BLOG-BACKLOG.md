@@ -4,7 +4,7 @@ The weekly guide task takes the first unticked topic, publishes it under /walkin
 Jared can reorder or add topics at any time.
 
 ## Topics
-- [ ] Is walking as good as running?
+- [x] Is walking as good as running?
 - [ ] Do I need a smartwatch to count steps? Phone vs watch accuracy
 - [ ] How to stay motivated to walk every day
 - [ ] Walking challenges to try (30-day, step streaks, duels)
@@ -37,6 +37,7 @@ Jared can reorder or add topics at any time.
 - UK English, no em dashes.
 
 ## Published
+- 2026-12-23: walking-vs-running (Is walking as good as running?)
 - 2026-12-18: how-many-steps-a-day, how-many-steps-in-a-mile, calories-burned-walking, how-long-to-walk, steps-calculator, whats-your-walk-worth, apps-that-pay-you-to-walk
 
 ## Outdo Walking Index (data reports, planned 19 Dec 2026)
