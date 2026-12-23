@@ -35,4 +35,5 @@ LEAGUES.forEach(function(L){var any=rows.some(function(x){return x.league===L[0]
     var top=rows.filter(function(x){return x.league===L[0]&&x.race===R[0];});
     return '<div class="race"><b>'+R[1]+'</b>'+(top.length?'<ol>'+top.map(function(x){return '<li>'+esc(x.name)+(x.town?' <span class="s">'+esc(x.town)+'</span>':'')+' <span class="s">· '+R[2](Number(x.score))+'</span></li>';}).join('')+'</ol>':'<span class="s">'+(any?'Nobody yet this month':'Open: no one racing yet')+'</span>')+'</div>';}).join('')+'</div></div>';});
 document.getElementById('board').innerHTML=h;
-})();</script></body></html>
+})();</script><script src="country.js"></script>
+</body></html>
