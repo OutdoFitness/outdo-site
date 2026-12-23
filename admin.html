@@ -17,7 +17,7 @@ a{color:#C5F58C}button,select,input{font:inherit}
 .pl td:last-child,.pl th:last-child,.pl td.n,.pl th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pl tr.tot td{font-weight:800;border-top:2px solid #5E7A68}.pl tr.sub td{color:#A9BDB0}
 .pos{color:#C5F58C}.neg{color:#F0735A}
-.bars{display:flex;align-items:flex-end;gap:3px;height:70px}.bars i{flex:1;background:#5E7A68;border-radius:3px 3px 0 0;min-height:2px}.bars i.hit{background:#C5F58C}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px}.bars i{flex:1;background:#5E7A68;border-radius:3px 3px 0 0;min-height:2px}.bars i.hit{background:#C5F58C}.bars i.none{background:transparent;border-bottom:2px dashed #3A5446}.barlab{display:flex;gap:3px;margin-top:4px}.barlab span{flex:1;text-align:center;font-size:10px;color:#9DB3A5;line-height:1.3}.barlab b{display:block;color:#E8F2EA;font-size:11px}
 .hint{background:#1A3326;border-left:3px solid #E9C65E;padding:8px 12px;border-radius:6px;margin:6px 0;font-size:14px}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(1000px,100%);background:#10251C;border-left:1px solid #35553F;overflow:auto;padding:20px 22px;z-index:8;box-shadow:-20px 0 40px rgba(0,0,0,.4)}
 textarea{background:#1A3326;color:#F4F1EA;border:1px solid #35553F;border-radius:10px;padding:8px 10px;width:100%;font:inherit;min-height:70px}
@@ -569,7 +569,10 @@ async function openMember(id){
     +'<p class="muted">'+esc(m.email)+' · '+esc(m.plan)+(m.admin?' · admin':'')+'<br>'+esc([m.town,m.region].filter(Boolean).join(', ')||'No town')+' · joined '+day(m.joined)+'</p>'
     +'<div class="grid"><div class="tile"><small>Daily target</small><b>'+(m.target?m.target.toLocaleString('en-GB'):'–')+'</b></div><div class="tile"><small>Average steps (30 days)</small><b>'+(m.avg_steps_30d?Number(m.avg_steps_30d).toLocaleString('en-GB'):'–')+'</b></div>'
     +'<div class="tile"><small>Balance</small><b>'+gbp(m.rewards.balance_pence)+'</b><small>'+gbp(m.rewards.pending_pence)+' pending</small></div><div class="tile"><small>Withdrawn</small><b>'+gbp(m.rewards.withdrawn_pence)+'</b></div></div>'
-    +'<h2>Last 14 days</h2><div class="bars">'+(m.steps_14d||[]).map(function(x){return '<i title="'+day(x.day)+': '+x.steps.toLocaleString('en-GB')+'" class="'+(m.target&&x.steps>=m.target?'hit':'')+'" style="height:'+Math.max(3,Math.round(x.steps*100/max))+'%"></i>';}).join('')+'</div>'
+    +'<h2>Last 14 days</h2>'+(function(){var by={};(m.steps_14d||[]).forEach(function(x){by[String(x.day).slice(0,10)]=x.steps;});var ds=[];for(var i=13;i>=0;i--){var t=new Date();t.setDate(t.getDate()-i);ds.push(t.toISOString().slice(0,10));}
+      var k=function(n){return n>=1000?(Math.round(n/100)/10)+'k':String(n);};
+      return '<div class="bars">'+ds.map(function(dk){var v=by[dk];return v==null?'<i class="none" title="'+day(dk)+': no data"></i>':'<i title="'+day(dk)+': '+v.toLocaleString('en-GB')+'" class="'+(m.target&&v>=m.target?'hit':'')+'" style="height:'+Math.max(3,Math.round(v*100/max))+'%"></i>';}).join('')+'</div>'
+        +'<div class="barlab">'+ds.map(function(dk){var v=by[dk];return '<span><b>'+(v==null?'–':k(v))+'</b>'+new Date(dk).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</span>';}).join('')+'</div>';})()
     +'<h2>Targets</h2><div class="card" id="wk">Loading...</div><div id="thist" class="muted" style="font-size:13px;margin-top:8px"></div>'
     +'<h2>Gift Plus</h2>'+(gift?'<div class="card row"><div style="flex:1">Gifted Plus until <b>'+day(gift.end)+'</b></div><button class="btn bad" data-endgift="'+m.id+'">End gift</button></div>':'')
     +'<div class="card"><div class="row"><select id="gm">'+[1,2,3,6,12,24].map(function(n){return '<option value="'+n+'">'+n+' month'+(n>1?'s':'')+'</option>';}).join('')+'</select><input type="text" id="gn" placeholder="Reason, e.g. Dad" style="flex:1;min-width:140px"><button class="btn" id="ggo">'+(gift?'Replace gift':'Gift Plus')+'</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Free Plus with full cashback and challenges. It ends by itself and they go back to their own plan.</p></div>'
