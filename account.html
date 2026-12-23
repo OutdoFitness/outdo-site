@@ -40,7 +40,7 @@ input:focus,select:focus{outline:none;border-color:var(--path)}
 .act svg{width:64px;height:64px;flex:none;background:var(--paper);border-radius:12px}
 .pill{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;background:var(--lime)}
 .pill.free{background:var(--paper2)}
-.plans2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.plans2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
 .plans2 button{text-align:left;border:0;border-radius:18px;padding:16px;background:#fff;cursor:pointer;font:16px Overpass,sans-serif;color:var(--ink)}
 .plans2 button b{display:block;font:400 26px/1.1 "Archivo Black",sans-serif}
 .plans2 button.best{background:var(--ink);color:#F1F5EC}.plans2 button.best b{color:var(--lime)}
@@ -262,7 +262,7 @@ async function plan(plus){
   h=deal?`<h3>${deal.t}</h3><p style="margin:8px 0 0">${deal.d}</p>
    <div class="plans2"><button class="best" id="monthly"><b>${deal.b}</b>Monthly Plus, cancel any time</button><button id="annual"><b>£109.99 a year</b>Or save with yearly (no offer)</button></div>`
   :`<h3>Go Plus</h3><p style="margin:8px 0 0">Earn cashback from half your target, up to £3.25 a month from challenges you pick, and monthly championship prizes. Your app switches to Plus straight away.</p><p class="muted" style="margin:6px 0 0;font-size:13px">Plus starts as soon as you pay. Changed your mind? Cancel within 14 days and we refund the days you haven't used. After that, cancel any time and Plus runs to the end of what you've paid for. <a href="terms.html#refunds">Refund terms</a></p>
-   <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)</button><button id="pair"><b>Plus for 2: £17.99 a month</b>Full Plus for two adults, one bill. Both earn and race for prizes. Add the second person in the app after you join. Website only</button></div>`;
+   <div class="plans2"><button class="best" id="annual"><b>£109.99 a year</b>Pay yearly for a lower rate: just £9.17 a month (£9.99 a month in the app)</button><button id="pair"><b>Plus for 2: £17.99 a month</b>Full Plus for two adults, one bill. Both earn and race for prizes. Add the second person in the app after you join. Website only</button><button id="monthly"><b>£9.99 a month</b>Monthly Plus, cancel any time</button></div>`;
  }
  if(q==='welcome'&&plus&&sub&&!sessionStorage.getItem('oa_buy')){sessionStorage.setItem('oa_buy','1');window.oaEv&&oaEv('purchase',{currency:'GBP',value:sub.plan==='annual'?(sub.founding?99.99:109.99):sub.plan==='pair'?17.99:9.99,items:[{item_name:'Outdo Plus '+(sub.plan==='annual'?'yearly':sub.plan==='pair'?'for 2':'monthly')}]});}
  if(q==='welcome')h='<p style="font-weight:800;margin:0 0 10px">Welcome to Plus. Open the app and pull down to refresh.</p>'+h;
