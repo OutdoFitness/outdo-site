@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join me on Outdo</title><meta name="description" content="Outdo: the walking app that pays you cash back for hitting your own daily step target."><meta name="robots" content="noindex"><link rel="icon" href="../favicon.png">
+<meta property="og:title" content="Join me on Outdo"><meta property="og:description" content="Get paid to walk. Tap to get the app and we'll be added as mates."><meta property="og:image" content="https://joinoutdo.com/img/icon.png">
+<style>*{box-sizing:border-box}body{margin:0;background:#10251C;color:#F4F1EA;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:40px 20px 64px;text-align:center}a{color:#C5F58C}
+.logo{text-decoration:none;color:#F4F1EA;font-weight:900;font-size:30px;letter-spacing:-.5px}.logo span{color:#C5F58C}
+h1{font-size:30px;line-height:1.15;margin:28px 0 8px}.muted{color:#A9BDB0}
+.code{display:inline-block;margin:18px 0;padding:10px 18px;border-radius:12px;background:#243E30;font-weight:800;font-size:26px;letter-spacing:6px}
+.btn{display:block;margin:12px auto;max-width:340px;padding:15px 18px;border-radius:14px;background:#C5F58C;color:#10251C;font-weight:800;text-decoration:none}
+.btn.alt{background:transparent;color:#F4F1EA;border:1.5px solid #4C6B58}</style></head>
+<body><main>
+<a class="logo" href="../index.html">outdo<span>.</span></a>
+<h1 id="h">Get paid to walk</h1>
+<p class="muted" id="sub">Outdo pays you cash back for hitting your own daily step target, with leagues, duels and prizes.</p>
+<div id="codebox" hidden><p class="muted" style="margin:0">Your friend's code</p><div class="code" id="code"></div></div>
+<a class="btn" id="play" href="https://play.google.com/store/apps/details?id=com.outdofitness.app">Get it on Google Play</a>
+<a class="btn alt" id="ios" href="../index.html#join">iPhone: coming soon, join the waitlist</a>
+<p class="muted" id="note" style="font-size:14px;margin-top:20px"></p>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), c=(q.get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  var play='https://play.google.com/store/apps/details?id=com.outdofitness.app';
+  if(c.length===6){
+    document.getElementById('h').textContent='A friend invited you to Outdo';
+    document.getElementById('sub').textContent='Get the app and you\u2019ll be added as mates as soon as you join. Then you can cheer each other on, keep a streak going or start a duel.';
+    document.getElementById('codebox').hidden=false;document.getElementById('code').textContent=c;
+    play+='&referrer='+encodeURIComponent('c='+c+'&utm_source=invite&utm_medium=friend');
+    document.getElementById('note').textContent='Already have Outdo? Open it, go to Friends, then My QR code and invite link, and enter '+c+'.';
+  } else {
+    play+='&referrer='+encodeURIComponent('utm_source=qr&utm_medium=poster');
+  }
+  document.getElementById('play').href=play;
+  var ua=navigator.userAgent||'';
+  if(/Android/i.test(ua)){ try{ if(window.oaEv)oaEv('invite_open',{code:!!c}); }catch(e){} setTimeout(function(){location.href=play;},900); }
+  else if(/iPhone|iPad|iPod/i.test(ua)){ document.getElementById('ios').style.order=-1; document.getElementById('play').classList.add('alt'); document.getElementById('ios').classList.remove('alt'); }
+})();
+</script></body></html>
