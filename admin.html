@@ -131,6 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <h2>Busiest phones</h2><p class="muted" style="font-size:13px">Calls an hour only counts the app being used for 10 minutes or more, so a quick open and close doesn't look busy. Normal is under about 300; thousands means something is stuck in a loop, like the bug fixed in build 186.</p><div id="hbusy"></div>
       <h2>Errors and crashes</h2><div id="herr"></div>
       <h2>Steps not syncing</h2><p class="muted" style="font-size:13px">Members who had steps recently but nothing for 3+ days: their watch or phone may have stopped sharing.</p><div id="hstale"></div>
+      <h2>Watch links not sending steps</h2><p class="muted" style="font-size:13px">Direct watch links (Fitbit, Withings, Polar and others) connected for a day or more that have saved no steps in 3 days, or need reconnecting. Fitbit direct went live without a real-device test, so the first one here means check it straight away.</p><div id="hdev"></div>
       <h2>How hard targets and challenges are</h2><p class="muted" style="font-size:13px">Aim: step targets hit on about 70% of days (60 to 80% is right), challenges completed about 75% of the time. Targets adjust themselves weekly; challenges get 10% bigger after each one a member completes and 10% smaller after a miss.</p><div id="hhard"></div>
     </section>
 
@@ -756,6 +757,9 @@ async function health(){
     var tc=function(p,lo,hi){return p==null?'':p<lo||p>hi?'color:#b3261e;font-weight:700':'color:#2E6B3F';};
     $('hhard').innerHTML='<div class="tile"><small>Step targets hit, last 21 days</small><b style="'+tc(tg.pct,60,80)+'">'+(tg.pct==null?'–':tg.pct+'%')+'</b><small>'+(tg.days||0)+' member-days</small></div>'+
       '<table><tr><th>Challenge level</th><th>Finished</th><th>Completed</th><th>Rate</th></tr>'+(cs.tiers||[]).map(function(x){return '<tr><td>'+TN[x.tier]+'</td><td>'+x.finished+'</td><td>'+x.completed+'</td><td style="'+tc(x.pct,60,90)+'">'+(x.pct==null?'–':x.pct+'%')+'</td></tr>';}).join('')+'</table>';}catch(e){$('hhard').innerHTML='<p class="muted">Not available yet.</p>';}
+  try{var da=await rpc('admin_device_alerts');var PN={google:'Fitbit / Pixel (Google)',withings:'Withings',polar:'Polar',garmin:'Garmin',whoop:'WHOOP'};
+    $('hdev').innerHTML=(da||[]).length?'<table><tr><th>Member</th><th>Link</th><th>Problem</th><th>Connected</th><th>Last sync</th><th>Last steps</th></tr>'+da.map(function(x){return '<tr class="click" data-mid="'+x.id+'"><td>'+esc(x.name)+'</td><td>'+esc(PN[x.provider]||x.provider)+'</td><td style="color:#b3261e;font-weight:700">'+esc(x.problem)+'</td><td>'+day(x.connected_at)+'</td><td>'+(x.last_sync_at?new Date(x.last_sync_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–')+'</td><td>'+(x.last_steps_day?day(x.last_steps_day):'–')+'</td></tr>';}).join('')+'</table>':'<p class="muted">All watch links are sending steps.</p>';
+  }catch(e){$('hdev').innerHTML='<p class="muted">Couldn\'t load watch links.</p>';}
   $('hhours').onchange=function(){health().catch(fail);};
 }
 async function members(){
