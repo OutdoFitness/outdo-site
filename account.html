@@ -89,6 +89,11 @@ input:focus,select:focus{outline:none;border-color:var(--path)}
   <div><p class="muted" style="margin:0" id="greet"></p><h1>Your dashboard</h1></div>
   <span id="plan" class="pill"></span>
  </div>
+ <div class="card dark" id="appcard" hidden style="margin-top:18px"><div style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <div><h3 style="margin:0">Your steps come from the app</h3><p class="muted" style="margin:4px 0 0">Open Outdo on this phone and you'll already be signed in.</p></div>
+  <button class="btn" id="b-app" style="background:var(--lime);color:var(--ink)">Open the Outdo app</button>
+  <div class="msg" id="m-app" role="status" style="flex-basis:100%"></div>
+ </div></div>
  <div class="grid">
   <div class="card dark s6"><div class="today"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,.12)" stroke-width="10" fill="none"/><circle id="tring" cx="50" cy="50" r="40" stroke="#F0735A" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" transform="rotate(-90 50 50)"/></svg>
    <div><div class="muted">Today</div><div class="big" id="tsteps">0</div><div class="muted" id="ttarget"></div><div id="tnote" style="font-weight:700;margin-top:6px"></div></div></div></div>
@@ -180,6 +185,22 @@ $('f-pw').onsubmit=async e=>{e.preventDefault();
 const signOut=async()=>{try{await sb.auth.signOut({scope:'local'});}catch(e){}try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));}catch(e){}show('in');$('who').textContent='';};
 $('out').onclick=signOut;if($('hout'))$('hout').onclick=signOut;
 
+
+// Website-to-app sign-in (24 Dec): on an Android phone, open the app already signed in. If it isn't
+// installed, Google Play installs it and hands the one-time code over on first open.
+if(/Android/i.test(navigator.userAgent||'')&&$('appcard')){
+ $('b-app').onclick=async()=>{
+  $('b-app').disabled=true;say('m-app','');
+  try{
+   const {data,error}=await sb.functions.invoke('app-handoff',{body:{action:'create'}});
+   if(error||!data||!data.code)throw 0;
+   window.oaEv&&oaEv('open_app',{from:'account'});
+   const play='https://play.google.com/store/apps/details?id=com.outdofitness.app&referrer='+encodeURIComponent('h='+data.code+'&utm_source=website&utm_medium=open_app');
+   location.href='intent://joinoutdo.com/i/?h='+encodeURIComponent(data.code)+'#Intent;scheme=https;package=com.outdofitness.app;S.browser_fallback_url='+encodeURIComponent(play)+';end';
+  }catch(e){say('m-app','That didn\u2019t work. Open the app and sign in with your email and password.');}
+  setTimeout(()=>{$('b-app').disabled=false;},3000);
+ };
+}
 async function load(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){show('in');return;}
@@ -191,6 +212,7 @@ async function load(){
   sb.from('activities').select('kind, started_at, duration_s, distance_m, source, route_json').in('kind',['walk','run']).order('started_at',{ascending:false}).limit(8),
   sb.from('targets').select('steps').eq('user_id',uid).maybeSingle()]);
  const p=prof.data||{first_name:'there',membership:'free'};
+ if($('appcard')&&/Android/i.test(navigator.userAgent||''))$('appcard').hidden=false;
  $('who').textContent=p.first_name; $('greet').textContent='Hello '+p.first_name;
  const plus=p.membership==='plus'; $('plan').textContent=plus?'Plus member':p.membership==='youth'?'Youth member':'Free member'; $('plan').className='pill'+(plus?'':' free');
  const byDay=new Map((days.data||[]).map(r=>[r.day,r]));

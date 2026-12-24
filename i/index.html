@@ -21,7 +21,13 @@ h1{font-size:30px;line-height:1.15;margin:28px 0 8px}.muted{color:#A9BDB0}
 (function(){
   var q=new URLSearchParams(location.search), c=(q.get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   var play='https://play.google.com/store/apps/details?id=com.outdofitness.app';
-  if(c.length===6){
+  var h=(q.get('h')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+  if(h.length>=20){
+    // "Open the Outdo app" from the account page: Google Play passes the one-time sign-in on to the app.
+    document.getElementById('h').textContent='Get the Outdo app';
+    document.getElementById('sub').textContent='Install Outdo from Google Play and open it. You\u2019ll already be signed in.';
+    play+='&referrer='+encodeURIComponent('h='+h+'&utm_source=website&utm_medium=open_app');
+  } else if(c.length===6){
     document.getElementById('h').textContent='A friend invited you to Outdo';
     document.getElementById('sub').textContent='Get the app and you\u2019ll be added as mates as soon as you join. Then you can cheer each other on, keep a streak going or start a duel.';
     document.getElementById('codebox').hidden=false;document.getElementById('code').textContent=c;
