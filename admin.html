@@ -114,9 +114,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
       <h1>Message everyone</h1><p class="muted">Each member gets it as their own notice in the app and a push on their phone (if they allow notifications and haven't switched that category off). It shows as from you, e.g. "Jared cheered you".</p>
       <div class="card">
         <div class="row"><select id="bcat"><option value="Cheers">Cheer</option><option value="Sponsored offers">Offer</option><option value="Challenges">Challenge</option><option value="Championships">Championships</option><option value="Achievements">Well done</option></select>
-        <select id="baud"><option value="all">Everyone</option><option value="plus">Plus members</option><option value="free">Free members</option><option value="youth">Youth (13 to 17)</option></select></div>
+        <select id="baud"><option value="all">Everyone</option><option value="adults">Everyone 18+ (Free and Plus)</option><option value="plus">Plus members</option><option value="free">Free members</option><option value="youth">Youth (13 to 17)</option></select></div>
         <input type="text" id="btitle" maxlength="80" placeholder="Title, e.g. Jared cheered you" style="width:100%;margin-top:10px" value="Jared cheered you">
         <textarea id="bbody" maxlength="240" placeholder="Message, e.g. Keep going! 💪" style="width:100%;margin-top:10px"></textarea>
+        <label class="muted" style="display:block;margin-top:10px">Tapping it opens <select id="blink"><option value="/">Home</option><option value="/football">The Outdo League</option><option value="/compete">Compete</option><option value="/duels">Duels</option><option value="/devices">Connected devices</option><option value="/membership">Plus</option></select></label>
         <div class="row" style="margin-top:10px"><button class="btn" id="bsend">Send</button><span class="muted" id="bcount" style="font-size:13px"></span></div>
         <p class="muted" style="font-size:13px;margin:10px 0 0">Offers never go to members under 18. Keep offers honest: if you promise something (like "hit 70,000 steps this week for £1 off"), you'll need to pay it, by hand in Edit data for now.</p>
       </div>
@@ -739,7 +740,9 @@ async function message(){
   $('bcat').onchange=function(){var t=$('btitle');if($('bcat').value==='Cheers'){if(!t.value)t.value='Jared cheered you';}else if(t.value==='Jared cheered you')t.value='';};
   $('bsend').onclick=async function(){var who=$('baud').selectedOptions[0].text;
     if(!confirm('Send "'+$('btitle').value+'" to '+who+' now? This can\'t be unsent.'))return;
-    try{var n=await rpc('admin_broadcast',{p_title:$('btitle').value,p_body:$('bbody').value,p_category:$('bcat').value,p_audience:$('baud').value,p_link:'/'});toast('Sent to '+n+' members');$('bbody').value='';message();}catch(e){fail(e);}};
+    try{var aud=$('baud').value,groups=aud==='adults'?['free','plus']:[aud],n=0;
+      for(var g of groups)n+=await rpc('admin_broadcast',{p_title:$('btitle').value,p_body:$('bbody').value,p_category:$('bcat').value,p_audience:g,p_link:$('blink').value});
+      toast('Sent to '+n+' members');$('bbody').value='';message();}catch(e){fail(e);}};
 }
 
 var NICE={'rpc:duel_live':'Duel scores','table:duels':'Duels list','rpc:start_duel':'Starting a duel','action:start_duel':'Start duel (button to done)','rpc:community_members':'Leaderboards','table:profiles':'Profile','rpc:my_wallet':'Wallet','rpc:my_league':'League','fn:payout':'Payouts','fn:device-sync':'Watch sync','table:daily_totals':'Steps'};
