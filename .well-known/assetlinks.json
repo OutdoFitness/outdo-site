@@ -1,8 +1,12 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
+  "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
   "target": {
     "namespace": "android_app",
     "package_name": "com.outdofitness.app",
     "sha256_cert_fingerprints": ["97:F8:68:65:70:0B:F4:18:45:58:CA:7C:EA:40:E2:99:2A:D1:86:E0:3A:8B:15:4E:77:15:72:05:60:8D:B5:B5"]
   }
+},
+{
+  "relation": ["delegate_permission/common.get_login_creds"],
+  "target": { "namespace": "web", "site": "https://joinoutdo.com" }
 }]
