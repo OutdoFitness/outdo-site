@@ -61,7 +61,7 @@ nav .btn{padding:10px 18px;font-size:15px;margin-left:22px}
 .railcount{position:fixed;left:8px;bottom:10px;z-index:4;font:800 12px Overpass,sans-serif;color:var(--ink);background:var(--paper);border-radius:999px;padding:3px 8px;box-shadow:0 0 0 1px rgba(16,37,28,.12)}
 main,footer{padding-left:0}
 @media(min-width:861px){body{padding-left:44px}header{margin-left:-44px;padding-left:44px}}
-@media(max-width:860px){.rail{left:2px;width:20px}.foot{transform:scale(.6)}.railcount{display:none}body{padding-left:14px}header{margin-left:-14px;padding-left:14px}.wrap{padding:0 18px}}
+@media(max-width:860px){.rail{left:2px;width:20px}.foot{transform:scale(.6)}.railcount{display:none}body{padding-left:24px}header{margin-left:-24px;padding-left:24px}.wrap{padding:0 18px}}
 html,body{overflow-x:clip}
 .split>*,.hero>*{min-width:0}
 @media(max-width:600px){.calc{padding:22px}.out{gap:8px}.out>div{min-width:0;padding-left:10px;padding-right:10px}.out b{font-size:24px!important}}
@@ -174,7 +174,7 @@ try{if(localStorage.getItem('oa_consent')==='granted')gtag('consent','update',{a
 gtag('js',new Date());gtag('config','G-CQS32BLFWT');
 window.oaEv=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
 </script><script async src="https://www.googletagmanager.com/gtag/js?id=G-CQS32BLFWT"></script></head><body>
-<div id="launchbar" style="background:#C5F58C;color:#10251C;font-weight:700;font-size:15px;text-align:center;padding:9px 16px;line-height:1.4"><span>Outdo launches on Google Play on Sunday 10 January.</span> <span id="launchcount" style="font-variant-numeric:tabular-nums;white-space:nowrap"></span> <a href="#join" style="color:#10251C;white-space:nowrap">Join the waitlist</a> · <a href="leaders.html" style="color:#10251C;white-space:nowrap">See who's winning</a></div>
+<div id="launchbar" style="background:#C5F58C;color:#10251C;font-weight:700;font-size:15px;text-align:center;padding:9px 16px;line-height:1.4"><span>Outdo launches on Google Play on Sunday 10 January.</span> <span id="launchcount" style="font-variant-numeric:tabular-nums;white-space:nowrap"></span> <a href="account.html?join=1" style="color:#10251C;white-space:nowrap">Join free</a> · <a href="leaders.html" style="color:#10251C;white-space:nowrap">See who's winning</a></div>
 <script>(function(){var t=Date.UTC(2027,0,10,7,0,0),b=document.getElementById('launchbar'),c=document.getElementById('launchcount');function f(){var d=t-Date.now();if(d<=0){b.style.display='none';return}var D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60;c.textContent=D+' days '+H+' hrs '+M+' mins to go.'}f();setInterval(f,30000)})();</script>
 <div id="payfeed" hidden aria-live="polite" style="background:#10251C;color:#F3F7EF;font-size:15px;padding:9px 16px;text-align:center;line-height:1.4"><span id="pf-total" style="color:#C5F58C;font-weight:800"></span> <span id="pf-item"></span></div>
 <script>(function(){var box=document.getElementById('payfeed'),tot=document.getElementById('pf-total'),it=document.getElementById('pf-item'),items=[],i=0;
@@ -184,7 +184,7 @@ function show(){if(!items.length)return;var x=items[i%items.length];i++;it.textC
 function load(){fetch('https://ydwwwpbbpuquylmpewok.supabase.co/rest/v1/rpc/public_payout_feed',{method:'POST',headers:{apikey:'sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.count)return;items=d.items||[];tot.textContent=gbp(d.total_pence)+' paid to members’ bank accounts so far.';box.hidden=false;if(i===0)show()}).catch(function(){})}
 load();setInterval(load,60000);setInterval(show,6000)})();</script>
 <header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="234" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a>
-<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="leaders.html">Who's winning</a><a class="hide" href="#prizecalc">Prize calculator</a><a class="hide" href="connect.html">Connect a watch</a><a href="account.html">Sign in</a><a class="btn" data-cta="nav" href="#join">Join the waitlist</a></nav></div></header>
+<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="leaders.html">Who's winning</a><a class="hide" href="#prizecalc">Prize calculator</a><a class="hide" href="connect.html">Connect a watch</a><a href="account.html">Sign in</a><a class="btn" data-cta="nav" href="account.html?join=1">Join free</a></nav></div></header>
 <main>
 <div class="wrap hero">
  <div>

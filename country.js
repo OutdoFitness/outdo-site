@@ -56,18 +56,32 @@
     list.forEach(function (x) { var v = local(x.nodeValue); if (v !== x.nodeValue) x.nodeValue = v; });
   }
 
+  // Small pill in the corner showing the current country; tap it to choose another (24 Dec: the
+  // full bar covered small print on phones).
   function picker() {
     var box = document.createElement('div');
-    box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:50;background:#10251C;color:#F4F1EA;border-radius:999px;padding:6px 8px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:4px;align-items:center';
-    box.setAttribute('aria-label', 'Show prices for'); box.setAttribute('data-nolocal', '');
-    ['GB', 'US', 'CA', 'IE'].forEach(function (k) {
+    box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:50;background:#10251C;color:#F4F1EA;border-radius:999px;padding:4px;font:600 13px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:2px;align-items:center';
+    box.setAttribute('data-nolocal', '');
+    var label = function (k) { return C[k].name.replace('United Kingdom', 'UK').replace('United States', 'US') + ' ' + C[k].sym.replace('CA', ''); };
+    var cur = document.createElement('button');
+    cur.type = 'button'; cur.textContent = label(code) + ' \u25BE';
+    cur.setAttribute('aria-label', 'Prices shown for ' + C[code].name + '. Change country');
+    cur.setAttribute('aria-expanded', 'false');
+    cur.style.cssText = 'border:0;border-radius:999px;padding:7px 11px;cursor:pointer;font:inherit;background:#C5F58C;color:#10251C';
+    box.appendChild(cur);
+    var opts = [];
+    ['GB', 'US', 'CA', 'IE'].filter(function (k) { return k !== code; }).forEach(function (k) {
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = C[k].name + ' ' + C[k].sym.replace('CA', '');
-      b.setAttribute('aria-pressed', k === code ? 'true' : 'false');
-      b.style.cssText = 'border:0;border-radius:999px;padding:7px 10px;cursor:pointer;font:inherit;' + (k === code ? 'background:#C5F58C;color:#10251C' : 'background:transparent;color:#F4F1EA');
+      b.type = 'button'; b.textContent = label(k); b.hidden = true;
+      b.style.cssText = 'border:0;border-radius:999px;padding:7px 10px;cursor:pointer;font:inherit;background:transparent;color:#F4F1EA';
       b.onclick = function () { try { localStorage.setItem('outdo_country', k); } catch (e) {} location.reload(); };
-      box.appendChild(b);
+      opts.push(b); box.appendChild(b);
     });
+    cur.onclick = function () {
+      var open = cur.getAttribute('aria-expanded') !== 'true';
+      cur.setAttribute('aria-expanded', open ? 'true' : 'false');
+      opts.forEach(function (b) { b.hidden = !open; });
+    };
     document.body.appendChild(box);
   }
 
