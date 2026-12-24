@@ -402,6 +402,17 @@ function draw(){
  if((d.winners||[]).length)$('ls-winners').innerHTML=d.winners.map(w=>esc(w.who)+' won '+gbp(w.pence)+(w.for?' ('+esc(w.for)+')':'')+', '+new Date(w.when).toLocaleDateString('en-GB',{day:'numeric',month:'long'})).join('<br>');
  $('live').hidden=false;
 }).catch(()=>{})</script>
+<section class="block" id="founder"><div class="wrap split" style="align-items:center">
+ <div style="text-align:center"><img src="img/jared.jpg" alt="Jared, founder of Outdo, on a golf course" width="600" height="600" loading="lazy" style="width:min(100%,360px);height:auto;border-radius:28px"></div>
+ <div><h2>Who’s behind Outdo</h2>
+  <p class="lead">Hi, I’m Jared, the founder of Outdo, from Lincolnshire.</p>
+  <p>I play a lot of golf, so I clock up plenty of steps every week. I tried the step apps out there, but none of them properly rewarded all that walking. Points, vouchers and adverts aren’t the same as money.</p>
+  <p>So I built Outdo: proper cash back, paid into your bank, for hitting your own step target. No adverts, ever.</p>
+  <p>My goal is millions of members walking together. The more people who join, the bigger the monthly prize pots get. One day I’d love to see someone win tens of thousands of pounds just for topping their race in their league.</p>
+  <p style="font-weight:800">See you out there,<br>Jared</p>
+  <p class="muted" style="font-size:14px">Prize pots grow with Plus membership. Figures are examples only, not a promise.</p>
+ </div>
+</div></section>
 <section class="block" id="join" style="background:var(--paper2)"><div class="wrap split">
  <div><h2>Be first in.</h2><p class="lead" data-live="Outdo is live on Google Play. &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.outdofitness.app&quot;&gt;Get the app&lt;/a&gt;, or join the list for the iPhone app and we’ll email you when it opens.">Outdo opens on Google Play on Sunday 10 January. <a href="account.html?join=1">Create your free account</a> now, or join the waitlist and we’ll email you the day the app opens, wherever you are in the world.</p><p class="muted" style="font-size:15px">We only use your details to tell you about the launch and to reply to you, unless you tick the box. See our <a href="privacy.html">privacy policy</a>.</p><div class="stores" data-stores="join"><a class="store gp" data-store="play" href="#join" aria-label="Get it on Google Play"><img src="https://play.google.com/intl/en_gb/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="646" height="250" loading="lazy"></a><a class="store as" data-store="apple" href="#join" aria-label="Download on the App Store" hidden><img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" width="120" height="40" loading="lazy"></a><span class="store-note pre-only">Opens on Google Play 10 Jan</span><span class="store-note ios-soon">iPhone app coming soon</span></div></div>
  <form class="join" id="wl" novalidate>
