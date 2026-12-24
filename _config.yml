@@ -1,1 +1,2 @@
 include: [".well-known"]
+exclude: [scripts, BLOG-BACKLOG.md, README.md]
