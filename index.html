@@ -167,7 +167,16 @@ footer{background:var(--ink);color:#B9C9BE;padding:40px 0 60px;font-size:15px}fo
   .ring{width:58px;height:58px}.steps{font-size:28px}.money{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:baseline}.money b{font-size:24px;display:inline}
   .flag{top:10px;left:10px;font-size:14px}}
 @media (prefers-reduced-motion: reduce){.stage{transition:none}.flag{transition:none}html{scroll-behavior:auto}}
-@media(max-width:860px){nav a.keep{display:inline;font-size:14px;margin-left:0;margin-right:12px}}</style><script>
+@media(max-width:860px){nav a.keep{display:inline;font-size:14px;margin-left:0;margin-right:12px}}nav{display:flex;align-items:center}
+.menubtn{display:none;margin-left:10px;width:46px;height:46px;border:0;border-radius:14px;background:transparent;cursor:pointer;padding:12px 11px;flex-direction:column;justify-content:space-between}
+.menubtn span{display:block;height:3px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.menubtn[aria-expanded=true] span:nth-child(1){transform:translateY(8.5px) rotate(45deg)}.menubtn[aria-expanded=true] span:nth-child(2){opacity:0}.menubtn[aria-expanded=true] span:nth-child(3){transform:translateY(-8.5px) rotate(-45deg)}
+.menu{background:#E9EEE4;border-top:1px solid rgba(16,37,28,.1);max-height:calc(100vh - 80px);overflow:auto}.menu .wrap{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding-top:10px;padding-bottom:18px}
+.menu a{display:block;padding:12px 0;color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;border-bottom:1px solid rgba(16,37,28,.08)}.menu a.strong{color:var(--coral)}
+@media(max-width:860px){.menubtn{display:inline-flex}}
+@media(min-width:861px){.menu{display:none!important}}
+@media(prefers-reduced-motion:reduce){.menubtn span{transition:none}}
+</style><script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
 try{if(localStorage.getItem('oa_consent')==='granted')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}
@@ -184,7 +193,7 @@ function show(){if(!items.length)return;var x=items[i%items.length];i++;it.textC
 function load(){fetch('https://ydwwwpbbpuquylmpewok.supabase.co/rest/v1/rpc/public_payout_feed',{method:'POST',headers:{apikey:'sb_publishable_sd7YffvVK6HH8SGftETXqQ_9_c6U7K4','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.count)return;items=d.items||[];tot.textContent=gbp(d.total_pence)+' paid to members’ bank accounts so far.';box.hidden=false;if(i===0)show()}).catch(function(){})}
 load();setInterval(load,60000);setInterval(show,6000)})();</script>
 <header><div class="wrap bar"><a class="logo" href="index.html" aria-label="Outdo home"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#10251C"/><circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,.14)" stroke-width="9" fill="none"/><circle id="logoring" cx="50" cy="50" r="38" stroke="#F0735A" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="234" transform="rotate(-90 50 50)"/><path id="logosteps" d="M33 64 V56 H43 V48 H53 V40 H66 V64 Z" fill="#F0735A"/></svg>outdo</a>
-<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="leaders.html">Who's winning</a><a class="hide" href="#prizecalc">Prize calculator</a><a class="hide" href="connect.html">Connect a watch</a><a href="account.html">Sign in</a><a class="btn" data-cta="nav" href="account.html?join=1">Join free</a></nav></div></header>
+<nav><a class="hide" href="#walk">How it works</a><a class="hide" href="#earn">Earnings</a><a class="hide" href="leaders.html">Who's winning</a><a class="hide" href="#prizecalc">Prize calculator</a><a class="hide" href="connect.html">Connect a watch</a><a href="account.html" class="hide">Sign in</a><a class="btn" data-cta="nav" href="account.html?join=1">Join free</a><button type="button" class="menubtn" id="menubtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button></nav></div><div id="menu" class="menu" hidden><div class="wrap"><a href="#walk">How it works</a><a href="#earn">What you could earn</a><a href="#payouts">How you get paid</a><a href="#prizecalc">Prize calculator</a><a href="leaders.html">Who's winning</a><a href="#compete">Leagues and races</a><a href="#plans">Free or Plus</a><a href="connect.html">Connect a watch</a><a href="#employers">For employers</a><a href="#founder">Who's behind Outdo</a><a href="#faq">Questions</a><a href="walking/">Walking guides</a><a href="support.html">Support</a><a href="account.html" class="strong">Sign in</a></div></div></header>
 <main>
 <div class="wrap hero">
  <div>
@@ -237,7 +246,7 @@ load();setInterval(load,60000);setInterval(show,6000)})();</script>
  <div>
   <h2>What could you earn?</h2>
   <p class="lead">Move the sliders. These are the real rules the app uses.</p>
-  <p>Cashback is for Plus members. Steps pay up to £4 a month and two challenges up to £3.25, capped at £7.25 a month in total.</p>
+  <p>Cashback is for Plus members. Steps pay up to £4 a month and two challenges up to £3.25: up to £7.25 a month back, with monthly league prizes on top.</p>
  </div>
  <div class="calc">
   <label for="t">Your daily target <span id="tv"></span></label><input id="t" type="range" min="3000" max="20000" step="500" value="9500">
@@ -366,7 +375,7 @@ function draw(){
   <div class="plan uk-only"><h3>Plus for 2</h3><div class="price">£17.99<small> a month</small></div><p>Plus for two adults in the same home, both earning and both racing as full Plus members. Website only: start it in your account, then add your partner.</p></div>
  </div>
  <div class="founding uk-only" style="margin-top:22px;padding:18px 20px;border-radius:18px;background:#10251C;color:#F3F7EF"><strong style="font-family:'Archivo Black',sans-serif;font-size:20px;color:#C5F58C">Founding members: £99.99 a year for life</strong><p style="margin:6px 0 0;color:#C9D6CD">Website only. The first 500 people to join Plus yearly on joinoutdo.com keep £99.99 a year (£8.33 a month) for as long as they stay. <span id="founding-left">Limited</span> places left.</p></div>
- <p class="muted" style="margin-top:20px;font-size:15px">Steps and challenge rewards are capped at £7.25 a month per member. <span class="uk-only">Join Plus monthly or yearly on this website, or in the app through Google Play.</span><span class="intl-only" hidden>Join Plus monthly or yearly in the app through Google Play.</span></p>
+ <p class="muted" style="margin-top:20px;font-size:15px">Earn up to £7.25 a month back from steps and challenges, with monthly league prizes on top. <span class="uk-only">Join Plus monthly or yearly on this website, or in the app through Google Play.</span><span class="intl-only" hidden>Join Plus monthly or yearly in the app through Google Play.</span></p>
 </div></section>
 
 <section class="block" id="employers"><div class="wrap split">
@@ -430,7 +439,7 @@ function draw(){
 <section class="block"><div class="wrap">
  <h2 style="margin-bottom:24px">Questions</h2>
  <details><summary>When can I download it?</summary><p data-live="It’s live now on &lt;a href=&quot;https://play.google.com/store/apps/details?id=com.outdofitness.app&quot;&gt;Google Play&lt;/a&gt;. The iPhone app follows. Join the waitlist and we’ll email you the day it opens.">Outdo opens on Google Play on Sunday 10 January. The iPhone app follows. Join the waitlist and we’ll email you the day it opens.</p></details>
- <details><summary>How exactly does the cashback work?</summary><p>From half your daily target, you earn that share of the day: hit 73% and you get 73% of the day. 100% or more earns the full day, about 14.3p. That’s £1 a week from steps, up to £4 a month, plus 25p to £1.75 for each of two challenges you pick, capped at £7.25 a month.</p></details>
+ <details><summary>How exactly does the cashback work?</summary><p>From half your daily target, you earn that share of the day: hit 73% and you get 73% of the day. 100% or more earns the full day, about 14.3p. That’s £1 a week from steps, up to £4 a month, plus 25p to £1.75 for each of two challenges you pick: up to £7.25 a month back. Monthly league prizes come on top, with no cap.</p></details>
  <details><summary>Can employers see my data?</summary><p>No. Employers and sponsors only see totals for groups of ten or more people, never your steps, routes or health data.</p></details>
  <details><summary>Can I type in my steps?</summary><p>No. Steps and activities only come from your phone or watch, which keeps leaderboards and rewards fair.</p></details>
 </div></section>
@@ -540,4 +549,5 @@ var f=document.getElementById('faq');if(f&&'IntersectionObserver' in window){var
 if(Date.now()>=Date.UTC(2027,0,10,7,0,0))document.querySelectorAll('[data-store=play]').forEach(function(a){a.href=P;a.rel="noopener"});
 if(IOS){document.querySelectorAll('[data-store=apple]').forEach(function(a){a.href=IOS;a.hidden=false;a.rel="noopener"});document.querySelectorAll('.ios-soon').forEach(function(e){e.hidden=true})}})();</script>
 <script src="country.js"></script>
+<script>(function(){var b=document.getElementById('menubtn'),m=document.getElementById('menu');if(!b||!m)return;function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false');}b.onclick=function(){set(m.hidden)};m.addEventListener('click',function(e){if(e.target.tagName==='A')set(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});})();</script>
 </body></html>
