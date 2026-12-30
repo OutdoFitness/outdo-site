@@ -5,7 +5,7 @@ Jared can reorder or add topics at any time.
 
 ## Topics
 - [x] Is walking as good as running?
-- [ ] Do I need a smartwatch to count steps? Phone vs watch accuracy
+- [x] Do I need a smartwatch to count steps? Phone vs watch accuracy
 - [ ] How to stay motivated to walk every day
 - [ ] Walking challenges to try (30-day, step streaks, duels)
 - [ ] Is walking after eating good for you? What the research says
@@ -37,6 +37,7 @@ Jared can reorder or add topics at any time.
 - UK English, no em dashes.
 
 ## Published
+- 2026-12-30: phone-vs-smartwatch-steps (Do I need a smartwatch to count steps? Phone vs watch accuracy)
 - 2026-12-23: walking-vs-running (Is walking as good as running?)
 - 2026-12-18: how-many-steps-a-day, how-many-steps-in-a-mile, calories-burned-walking, how-long-to-walk, steps-calculator, whats-your-walk-worth, apps-that-pay-you-to-walk
 
